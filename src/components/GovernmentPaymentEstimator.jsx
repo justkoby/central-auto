@@ -168,7 +168,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
   const handleWhatsAppEnquiry = () => {
     const vehicleName = vehicleId === 'custom' ? 'a vehicle' : activeVehicle.name;
     const message = [
-      `*Central Auto Ltd — Payment Planning Enquiry*`,
+      `*${business.name} — Payment Planning Enquiry*`,
       `Hello, I would like to explore vehicle payment options based on my estimate:`,
       `• Selected Vehicle: ${vehicleName}`,
       `• Indicative Vehicle Price: ${formatCedis(calculation.price)}`,
@@ -454,7 +454,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
 
             {/* Mandatory Unhidden Legal Disclaimer */}
             <p className="gov-legal-disclaimer">
-              <strong>Important Notice:</strong> Estimates are for illustration only and do not constitute a financing offer. Central Auto does not currently operate a formal vehicle-financing programme. Any potential arrangement would require further discussion and approval by the relevant parties.
+              <strong>Important Notice:</strong> Estimates are for illustration only and do not constitute a financing offer. {business.shortName} does not currently operate a formal vehicle-financing programme. Any potential arrangement would require further discussion and approval by the relevant parties.
             </p>
           </div>
         </div>

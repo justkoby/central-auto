@@ -2,21 +2,26 @@ import { useRef, useState, useEffect } from 'react';
 import SpecularButton from './SpecularButton';
 import '../styles/videoHero.css';
 
-const VIDEO_SRC = 'https://res.cloudinary.com/justkoby/video/upload/v1795379435/Video_Project_11_1_ejlu5h.mp4';
+const VIDEO_SRC = 'https://res.cloudinary.com/justkoby/video/upload/w_1280,c_limit,q_auto/v1795379435/Video_Project_11_1_ejlu5h.mp4';
 const POSTER_SRC = '/assets/featured-ev/cars/atto-3/full.webp';
 
 export default function VideoHero({ onEnquire }) {
   const videoRef = useRef(null);
-  const [videoLoaded, setVideoLoaded] = useState(false);
+  const [playVideo, setPlayVideo] = useState(false);
+
+  useEffect(() => {
+    const connection = navigator.connection;
+    const saveData = connection?.saveData;
+    const slow = connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g';
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!saveData && !slow && !reduce) setPlayVideo(true);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
-    video.play().catch(() => {
-      video.muted = true;
-      video.play().catch(() => {});
-    });
-  }, []);
+    if (!video || !playVideo) return;
+    video.play().catch(() => {});
+  }, [playVideo]);
 
   const handleScrollToInventory = () => {
     const target = document.getElementById('inventory');
@@ -37,18 +42,21 @@ export default function VideoHero({ onEnquire }) {
   return (
     <section className="video-hero" aria-label="Hero Showcase">
       <div className="video-hero__background">
-        <video
-          ref={videoRef}
-          className="video-hero__video"
-          src={VIDEO_SRC}
-          poster={POSTER_SRC}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          onLoadedData={() => setVideoLoaded(true)}
-        />
+        {playVideo ? (
+          <video
+            ref={videoRef}
+            className="video-hero__video"
+            src={VIDEO_SRC}
+            poster={POSTER_SRC}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+          />
+        ) : (
+          <img className="video-hero__video" src={POSTER_SRC} alt="" />
+        )}
         <div className="video-hero__overlay" aria-hidden="true" />
       </div>
 

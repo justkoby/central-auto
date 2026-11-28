@@ -1,3 +1,5 @@
+import { business } from './business.js';
+
 // Electric concept vehicles and guidance
 export const evConceptVehicles = [
   {
@@ -101,7 +103,7 @@ export const evQuestions = [
   },
   {
     q: 'Who looks after it?',
-    a: 'Service and parts matter as much as the purchase. Central Auto’s after-sales team supports the cars we supply.',
+    a: `Service and parts matter as much as the purchase. ${business.shortName}’s after-sales team supports the cars we supply.`,
   },
 ];
 

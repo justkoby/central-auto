@@ -13,6 +13,8 @@ import RunningCostComparison from './components/RunningCostComparison';
 import useReveal from './components/useReveal';
 import { vehicles, publicVehicles, matchesCollection } from './data/vehicles';
 import { interpretVehicleQuery, matchesVehicleQuery } from './lib/vehicleSearch';
+import { activeBrand } from './data/brands';
+import { business } from './data/business';
 
 const emptyFilters = { make: '', model: '', budget: '', availability: '' };
 const scrollToInventory = () =>
@@ -25,7 +27,7 @@ export default function App() {
   const [sort, setSort] = useState('featured');
   const [saved, setSaved] = useState(() => {
     try {
-      const value = JSON.parse(localStorage.getItem('central-auto-saved') || '[]');
+      const value = JSON.parse(localStorage.getItem(activeBrand.storageKey) ?? localStorage.getItem(activeBrand.legacyStorageKey) ?? '[]');
       return Array.isArray(value) ? value.filter((id) => vehicles.some((v) => v.id === id)) : [];
     } catch {
       return [];
@@ -37,7 +39,20 @@ export default function App() {
 
   useReveal();
   useEffect(() => {
-    try { localStorage.setItem('central-auto-saved', JSON.stringify(saved)); } catch {}
+    const onClick = (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      const id = link.getAttribute('href').slice(1);
+      const target = id && document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
+  useEffect(() => {
+    try { localStorage.setItem(activeBrand.storageKey, JSON.stringify(saved)); } catch {}
   }, [saved]);
   useEffect(() => {
     if (!toast) return;
@@ -143,8 +158,8 @@ export default function App() {
         <div className="footer-container">
           <div className="footer-top">
             <div className="footer-brand-col">
-              <a className="footer-logo" href="#" aria-label="Central Auto Ltd, back to top">
-                <img src="/logo.svg" alt="Central Auto Ltd" width="1035" height="426" decoding="async" loading="lazy" />
+              <a className="footer-logo" href="#" aria-label={`${business.name}, back to top`}>
+                <img src={activeBrand.logo} alt={business.name} width="640" height="220" decoding="async" loading="lazy" />
               </a>
               <p className="footer-tagline">
                 Premium electric vehicles, verified sourcing, and advisory for Ghana.
@@ -163,7 +178,7 @@ export default function App() {
                 </div>
               </nav>
               <div className="footer-contact-col">
-                <h2>Central Auto Ltd</h2>
+                <h2>{business.name}</h2>
                 <p>Accra, Ghana</p>
                 <p>EV Advisory & Certified Sourcing</p>
               </div>
@@ -176,7 +191,7 @@ export default function App() {
           </div>
 
           <div className="footer-bottom">
-            <p className="footer-legal">© {new Date().getFullYear()} Central Auto Ltd. All rights reserved. Pricing and specifications illustrative.</p>
+            <p className="footer-legal">© {new Date().getFullYear()} {business.name}. All rights reserved. Pricing and specifications illustrative.</p>
           </div>
         </div>
       </footer>

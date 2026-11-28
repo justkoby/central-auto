@@ -81,8 +81,9 @@ export default function FeaturedEVShowcase({ onEnquire, onDetail, onEstimate }) 
         return { slotWidth, stride, initialOffset };
       };
 
-      const { initialOffset } = getPositions();
-      gsap.set(track, { x: initialOffset });
+      let geom = getPositions();
+      const bodies = track.querySelectorAll('.rivian-car-body');
+      gsap.set(track, { x: geom.initialOffset });
 
       let st;
       st = ScrollTrigger.create({
@@ -93,43 +94,32 @@ export default function FeaturedEVShowcase({ onEnquire, onDetail, onEstimate }) 
         scrub: 0.5,
         invalidateOnRefresh: true,
         onRefresh: (self) => {
-          const { initialOffset: curOffset, stride: curStride } = getPositions();
-          const curShift = (carCount - 1) * curStride;
+          geom = getPositions();
           const prog = self ? self.progress : 0;
-          gsap.set(track, { x: curOffset - prog * curShift });
+          gsap.set(track, { x: geom.initialOffset - prog * (carCount - 1) * geom.stride });
         },
         onUpdate: (self) => {
-          const progress = self.progress; // 0 to 1
-          const { initialOffset: curOffset, stride: curStride, slotWidth: curSlotWidth } = getPositions();
-          const totalShift = (carCount - 1) * curStride;
-          const currentX = curOffset - progress * totalShift;
+          const progress = self.progress;
+          const { initialOffset, stride, slotWidth } = geom;
+          const totalShift = (carCount - 1) * stride;
+          gsap.set(track, { x: initialOffset - progress * totalShift });
 
-          // Translate horizontal track
-          gsap.set(track, { x: currentX });
-
-          // Calculate active vehicle index based on closest distance to center
-          const rawIndex = progress * (carCount - 1);
-          const newIndex = Math.min(carCount - 1, Math.max(0, Math.round(rawIndex)));
+          const newIndex = Math.min(carCount - 1, Math.max(0, Math.round(progress * (carCount - 1))));
           if (newIndex !== activeIndexRef.current) {
             activeIndexRef.current = newIndex;
             setActiveIndex(newIndex);
           }
 
-          // Rotate wheels based on absolute horizontal travel distance
           featuredVehicles.forEach((car) => {
-            const radiusPx = curSlotWidth * car.wheels.avgRadiusFraction;
+            const radiusPx = slotWidth * car.wheels.avgRadiusFraction;
             const currentDeg = -(progress * totalShift / radiusPx) * (180 / Math.PI);
-
             const frontEl = wheelRefs.current[`${car.id}-front`];
             const rearEl = wheelRefs.current[`${car.id}-rear`];
             if (frontEl) gsap.set(frontEl, { rotate: currentDeg });
             if (rearEl) gsap.set(rearEl, { rotate: currentDeg });
           });
 
-          // Secondary subtle body micro-translation during motion
-          const microBob = Math.sin(progress * Math.PI * 8) * 1.0;
-          const bodyWrappers = track.querySelectorAll('.rivian-car-body');
-          gsap.set(bodyWrappers, { y: microBob });
+          gsap.set(bodies, { y: Math.sin(progress * Math.PI * 8) });
         },
       });
 

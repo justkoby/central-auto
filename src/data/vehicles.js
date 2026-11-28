@@ -1,3 +1,7 @@
+import { activeBrand } from './brands.js';
+
+const sourcingNote = `Indicative import price. Sourcing & arrival logistics confirmed by ${activeBrand.shortName}.`;
+
 export const vehicles = [
   {
     id: 13,
@@ -75,7 +79,7 @@ export const vehicles = [
     year: 2025,
     price: 310000,
     priceLabel: 'Indicative Price',
-    priceNote: 'Indicative import price. Sourcing & arrival logistics confirmed by Central Auto.',
+    priceNote: sourcingNote,
     type: 'SUV',
     fuel: 'Electric',
     km: '0 km (Brand New)',
@@ -86,7 +90,7 @@ export const vehicles = [
     transmission: 'Automatic',
     status: 'Available to Order',
     availabilityTier: 'Available to Order',
-    ghanaAvailability: 'B', // Central Auto verified sourcing capability
+    ghanaAvailability: 'B', // verified sourcing capability
     visibility: 'public',
     image: '/assets/02_atto2_concept.png',
     collections: ['Everyday', 'SUV', 'Available to Order']
@@ -98,7 +102,7 @@ export const vehicles = [
     year: 2025,
     price: 680000,
     priceLabel: 'Indicative Price',
-    priceNote: 'Indicative import price. Sourcing & arrival logistics confirmed by Central Auto.',
+    priceNote: sourcingNote,
     type: 'SUV',
     fuel: 'Electric',
     km: '0 km (Brand New)',
@@ -109,7 +113,7 @@ export const vehicles = [
     transmission: 'Automatic',
     status: 'Available to Order',
     availabilityTier: 'Available to Order',
-    ghanaAvailability: 'B', // Central Auto verified sourcing capability
+    ghanaAvailability: 'B', // verified sourcing capability
     visibility: 'public',
     image: '/assets/featured-ev/cars/sealion-7-concept/full.webp',
     collections: ['Premium', 'SUV', 'Available to Order']
@@ -121,7 +125,7 @@ export const vehicles = [
     year: 2025,
     price: 690000,
     priceLabel: 'Indicative Price',
-    priceNote: 'Indicative import price. Sourcing & arrival logistics confirmed by Central Auto.',
+    priceNote: sourcingNote,
     type: 'SUV',
     fuel: 'Electric',
     km: '0 km (Brand New)',
@@ -132,7 +136,7 @@ export const vehicles = [
     transmission: 'Automatic',
     status: 'Available to Order',
     availabilityTier: 'Available to Order',
-    ghanaAvailability: 'B', // Central Auto verified sourcing capability
+    ghanaAvailability: 'B', // verified sourcing capability
     visibility: 'public',
     image: '/assets/03_g9_concept.png',
     collections: ['Premium', 'SUV', 'Available to Order']
@@ -144,7 +148,7 @@ export const vehicles = [
     year: 2025,
     price: 540000,
     priceLabel: 'Indicative Price',
-    priceNote: 'Indicative import price. Sourcing & arrival logistics confirmed by Central Auto.',
+    priceNote: sourcingNote,
     type: 'SUV',
     fuel: 'Electric',
     km: '0 km (Brand New)',
@@ -155,15 +159,19 @@ export const vehicles = [
     transmission: 'Automatic',
     status: 'Available to Order',
     availabilityTier: 'Available to Order',
-    ghanaAvailability: 'B', // Central Auto verified sourcing capability
+    ghanaAvailability: 'B', // verified sourcing capability
     visibility: 'public',
     image: '/assets/id6-hero-reference.jpg',
     collections: ['Premium', 'SUV', 'Available to Order']
   },
 ];
 
-// Active public inventory filtering out non-public or unverified models
-export const publicVehicles = vehicles.filter(v => v.visibility === 'public');
+// ponytail: whole catalog is Neon until a record sets its own `brands`.
+for (const vehicle of vehicles) if (!vehicle.brands) vehicle.brands = ['neon'];
+
+export const publicVehicles = vehicles.filter(
+  (v) => v.visibility === 'public' && v.brands.includes(activeBrand.id),
+);
 
 export const collectionFilters = [
   { id: 'All', label: 'All Electric' },
@@ -183,3 +191,9 @@ export const matchesCollection = (vehicle, category) =>
   vehicle.collections?.includes(category);
 export const money = n => 'GH₵ ' + n.toLocaleString('en-GH');
 export const vehicleImage = (v,w=900) => v.image.startsWith('/')?v.image:`https://images.unsplash.com/${v.image}?auto=format&fit=crop&w=${w}&q=80`;
+
+if (typeof process !== 'undefined' && process.argv?.[1]?.includes('vehicles.js')) {
+  if (!vehicles.every((v) => v.brands.includes('neon'))) throw new Error('catalog must be assigned to neon');
+  if (publicVehicles.length !== vehicles.length) throw new Error('public filter dropped a neon vehicle');
+  console.log('vehicles ok');
+}

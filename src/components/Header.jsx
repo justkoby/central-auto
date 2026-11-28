@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { activeBrand } from '../data/brands';
+import { business } from '../data/business';
 
 const links = [
   ['#inventory', 'EV Collection'],
@@ -37,8 +39,8 @@ export default function Header({ savedCount, savedOnly, onSaved, onContact }) {
   return (
     <header className={`site-nav ${solid || open ? 'is-solid' : ''} ${open ? 'is-menu-open' : ''}`}>
       <nav aria-label="Main navigation">
-        <a className="logo" href="#" aria-label="Central Auto Ltd home" onClick={close}>
-          <img src="/logo.svg" alt="" width="1035" height="426" decoding="async" fetchPriority="high" />
+        <a className="logo" href="#" aria-label={`${business.name} home`} onClick={close}>
+          <img src={activeBrand.logo} alt="" width="640" height="220" decoding="async" fetchPriority="high" />
         </a>
         <div id="main-navigation" className={`navlinks ${open ? 'open' : ''}`}>
           {links.map(([href, label], i) => (

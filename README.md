@@ -1,4 +1,15 @@
-# Central Auto — React dealership concept
+# Neon Auto Ltd — React dealership site
+
+Customer-facing brand is Neon Auto Ltd (`src/data/brands.js`). The npm package name stays `central-auto` so the existing deploy is unchanged. Products carry a `brands` list; the current catalog is `neon`.
+
+## Domains
+
+Do not point these hosts at the site until the names are registered. This build is not a production deploy.
+
+1. Build with `npm run build` and publish the `dist/` folder to the existing static host, on a staging slot if one exists.
+2. When `neonautoltd.com` should be canonical, set `canonicalHost` in `src/data/brands.js` to `neonautoltd.com` and rebuild. That injects `canonical`, `og:url` and `og:image`. Add both `neonautoltd.com` and `www.neonautoltd.com` as the site’s domains. Redirect `www` to the apex at the host (301).
+3. Point `evneon.com` and `www.evneon.com` at the same build for now. The app 301s those hosts to `https://neonautoltd.com` (see `redirects` in `src/data/brands.js`). Prefer the same 301 at the DNS/host if it can redirect before the app loads. Remove those redirects when EV Neon has its own app.
+4. Leave the current live domain on its current deployment until this branch is approved.
 
 React 19 + Vite, with a reference-inspired full-bleed automotive hero and interactive inventory.
 
@@ -29,7 +40,7 @@ Deploy `dist/` to any static host. The Vite entry is root `index.html`.
 See `experiment-report/REPORT.md` for the design experiment (branch `experiment/four-design-skills`).
 
 ## Demo scope
-All stock, pricing, mileage and availability are illustrative. Unsplash inventory images may differ from named models. The Volkswagen hero photograph is temporarily taken from the user-supplied Swiss Group reference (`https://swissgroupauto.com/media/homepage/IDCROZZ.jpg`) for concept review; replace it with approved/licensed Central Auto photography before public launch. Brand names are text placeholders. No testimonials or performance statistics are invented.
+All stock, pricing, mileage and availability are illustrative. Unsplash inventory images may differ from named models. The Volkswagen hero photograph is temporarily taken from the user-supplied Swiss Group reference (`https://swissgroupauto.com/media/homepage/IDCROZZ.jpg`) for concept review; replace it with approved/licensed Neon Auto photography before public launch. Brand names are text placeholders. No testimonials or performance statistics are invented.
 
 Favourites persist only in the visitor's browser. Enquiries preview validation and confirmation but do not send data. CMS, live leads and order tracking are deferred. No private credentials are included.
 

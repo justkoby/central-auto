@@ -24,17 +24,17 @@ export default function WhatsAppButton({ onEnquire }) {
       {business.whatsappNumber ? (
         <a
           className="whatsapp-float"
-          href={`https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent('Hello Central Auto Ltd, I would like to make an enquiry.')}`}
+          href={`https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent(`Hello ${business.name}, I would like to make an enquiry.`)}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat with Central Auto on WhatsApp"
+          aria-label={`Chat with ${business.shortName} on WhatsApp`}
         >
           {icon}
         </a>
       ) : (
         <button
           className="whatsapp-float"
-          aria-label="Contact Central Auto on WhatsApp"
+          aria-label={`Contact ${business.shortName} on WhatsApp`}
           aria-expanded={open}
           aria-controls="whatsapp-panel"
           onClick={() => setOpen(!open)}

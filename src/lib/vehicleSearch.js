@@ -36,7 +36,7 @@ export function interpretVehicleQuery(raw) {
     if (/\b(business|commercial)\b/.test(text) && /\b(pickup|pick[- ]?up|truck|lorry)\b/.test(text)) { filters.type = 'Truck'; labels.push('Truck'); notes.push('No pickups are listed yet — ask an advisor to source one.'); }
     if (/\b(in ghana|locally available|available now|local stock)\b/.test(text)) { filters.status = 'In Ghana'; labels.push('In Ghana'); }
     if (/\b(import|imported|to import)\b/.test(text)) { filters.status = 'To import'; labels.push('To import'); }
-    if (/\b(red|black|white|blue|silver|grey|gray|green|gold)\b/.test(text)) notes.push('Colour is not recorded in this demo; the team can confirm it.');
+    if (/\b(red|black|white|blue|silver|grey|gray|green|gold)\b/.test(text)) notes.push('Colour is not listed yet; the team can confirm it.');
     if (/\b(fuel efficient|fuel economy|economical|reliable|maintenance|spare parts|cheap to run)\b/.test(text)) notes.push('Running costs, condition and parts access need confirmation from the team.');
     if (/\b(seats?|seater|mileage|km|kilometres?|kilometers?|condition|accident)\b/.test(text)) notes.push('Seat count, mileage limits and condition preferences need confirmation from the team.');
     if (/\b(not|except|excluding|avoid|without)\b/.test(text)) notes.push('Exclusions are not interpreted yet; please use the filters or ask the team.');

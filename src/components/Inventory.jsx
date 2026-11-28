@@ -43,7 +43,7 @@ export default function Inventory({ filters, setFilters, onFilterSearch, searchS
                       searchSummary.notes.length
                         ? (list.length === 1 ? 'potential match' : 'potential matches')
                         : (list.length === 1 ? 'matching listing' : 'matching listings')
-                    } in the demo collection.`
+                    } in the collection.`
                   : 'No listed vehicles match these preferences.'}
               </p>
             )}

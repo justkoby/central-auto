@@ -164,7 +164,7 @@
   .video-hero__content-wrap {
     padding-bottom: max(24px, calc(env(safe-area-inset-bottom, 16px) + 16px));
     padding-left: 20px;
-    padding-right: 20px;
+    padding-right: 84px;
   }
 
   .video-hero__content {
@@ -188,12 +188,12 @@
   }
 
   .video-hero__actions .specular-button {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 140px;
   }
 
   .video-hero__contact-btn {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 130px;
     min-height: 48px;
     font-size: 0.95rem;

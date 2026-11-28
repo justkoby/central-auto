@@ -1,4 +1,4 @@
-// Central Auto Ltd — Premium EV Showcase Data
+// Neon Auto Ltd — Premium EV Showcase Data
 // Features 3 concept electric vehicles with verified specifications
 // Concept assets for motion prototype — not manufacturer-approved photography
 

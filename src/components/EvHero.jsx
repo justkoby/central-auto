@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import gsap from 'gsap';
+import { business } from '../data/business';
 import { evVehicles } from '../data/evHeroData';
 import { vehicles } from '../data/vehicles';
 import '../styles/evHero.css';
@@ -328,7 +329,7 @@ export default function EvHero({ onEnquire, onDetail }) {
       ref={heroRef}
       className="ev-hero-showcase"
       aria-roledescription="carousel"
-      aria-label="Central Auto Premium Electric Vehicle Showcase"
+      aria-label={`${business.shortName} Premium Electric Vehicle Showcase`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
