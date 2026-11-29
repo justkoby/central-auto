@@ -1,5 +1,6 @@
-// One build. evneon.com redirects to neonautoltd.com until EV Neon has its own
-// app. To split later: give `evneon` the same fields as `neon`, drop it from
+// One build. Prefer a host 302 or 307 from evneon.com to neonautoltd.com.
+// The browser fallback in main.jsx is only if both names already hit this build.
+// To split later: give `evneon` the same fields as `neon`, drop it from
 // `redirects`, and return that brand from resolveBrand.
 // A second Vite app in this repo is the point to do that — not a new repository.
 

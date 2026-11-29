@@ -565,6 +565,9 @@
   .gov-calculator-card {
     grid-template-columns: 1fr;
   }
+  .gov-estimator-section {
+    padding-right: 76px;
+  }
 }
 
 @media (max-width: 560px) {

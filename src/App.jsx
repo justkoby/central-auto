@@ -10,6 +10,7 @@ import ElectricGhana from './components/ElectricGhana';
 import Categories from './components/Categories';
 import FeaturedEVShowcase from './components/FeaturedEVShowcase';
 import RunningCostComparison from './components/RunningCostComparison';
+import GovernmentPaymentEstimator from './components/GovernmentPaymentEstimator';
 import useReveal from './components/useReveal';
 import { vehicles, publicVehicles, matchesCollection } from './data/vehicles';
 import { interpretVehicleQuery, matchesVehicleQuery } from './lib/vehicleSearch';
@@ -135,6 +136,7 @@ export default function App() {
 
         {/* 5. Charging & Running-Cost Calculator */}
         <RunningCostComparison onEnquire={enquire} />
+        <GovernmentPaymentEstimator onEnquire={(note) => setView({ kind: 'enquiry', channel: 'whatsapp', service: 'Government worker payment enquiry', description: note })} />
 
         {/* 6. Vehicle Segments & EV Education */}
         <Categories onExplore={explore} onEnquire={enquire} />
@@ -174,6 +176,7 @@ export default function App() {
                   <a href="#inventory">Browse Collection</a>
                   <a href="#how-it-works">How It Works</a>
                   <a href="#running-costs">Running Costs</a>
+                  <a href="#financing-estimator">Government workers</a>
                   <a href="#source">Vehicle Sourcing</a>
                 </div>
               </nav>

@@ -1,100 +1,22 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { business } from '../data/business';
+import { publicVehicles } from '../data/vehicles';
 import '../styles/governmentPaymentEstimator.css';
 
 const PRESET_VEHICLES = [
-  {
-    id: 'atto-3',
-    name: 'BYD Atto 3 (Electric SUV)',
-    price: 340000,
-    image: '/assets/featured-ev/cars/atto-3/full.webp',
-    tag: 'Featured EV',
+  ...publicVehicles.map((v) => ({
+    id: String(v.id),
+    name: `${v.make} ${v.model}`,
+    price: v.price,
+    image: v.image,
+    tag: v.status,
     specs: [
-      { label: 'Range', val: '420 km WLTP' },
-      { label: 'Battery', val: '60.5 kWh Blade' },
-      { label: 'Seats', val: '5 Seats' },
-    ],
-  },
-  {
-    id: 'dolphin',
-    name: 'BYD Dolphin (Electric Hatchback)',
-    price: 265000,
-    image: '/assets/featured-ev/cars/dolphin/full.webp',
-    tag: 'Featured EV',
-    specs: [
-      { label: 'Range', val: '427 km WLTP' },
-      { label: 'Battery', val: '44.9 kWh Blade' },
-      { label: 'Seats', val: '5 Seats' },
-    ],
-  },
-  {
-    id: 'sealion-7',
-    name: 'BYD Sealion 7 (Concept SUV)',
-    price: 450000,
-    image: '/assets/featured-ev/cars/sealion-7-concept/full.webp',
-    tag: 'Concept',
-    specs: [
-      { label: 'Range', val: '502 km WLTP' },
-      { label: 'Battery', val: '82.5 kWh Blade' },
-      { label: 'Seats', val: '5 Seats' },
-    ],
-  },
-  {
-    id: 'nammi-01',
-    name: 'Dongfeng Nammi 01 (City EV)',
-    price: 220000,
-    image: '/assets/01_nammi_concept.png',
-    tag: 'Affordable EV',
-    specs: [
-      { label: 'Range', val: '430 km CLTC' },
-      { label: 'Battery', val: '42.3 kWh' },
-      { label: 'Seats', val: '5 Seats' },
-    ],
-  },
-  {
-    id: 'atto-2',
-    name: 'BYD Atto 2 / Yuan UP (Crossover)',
-    price: 295000,
-    image: '/assets/02_atto2_concept.png',
-    tag: 'Crossover EV',
-    specs: [
-      { label: 'Range', val: '401 km CLTC' },
-      { label: 'Battery', val: '45.1 kWh Blade' },
-      { label: 'Seats', val: '5 Seats' },
-    ],
-  },
-  {
-    id: 'id-6',
-    name: 'Volkswagen ID.6 (7-Seat SUV)',
-    price: 520000,
-    image: '/assets/id6-hero-reference.jpg',
-    tag: 'Premium EV',
-    specs: [
-      { label: 'Range', val: '588 km CLTC' },
-      { label: 'Battery', val: '84.8 kWh' },
-      { label: 'Seats', val: '7 Seats' },
-    ],
-  },
-  {
-    id: 'xpeng-g9',
-    name: 'XPeng G9 (Flagship Luxury)',
-    price: 580000,
-    image: '/assets/03_g9_concept.png',
-    tag: 'Luxury EV',
-    specs: [
-      { label: 'Range', val: '702 km CLTC' },
-      { label: 'Battery', val: '98 kWh 800V' },
-      { label: 'Seats', val: '5 Seats' },
-    ],
-  },
-  {
-    id: 'custom',
-    name: 'Custom Vehicle / Other Model',
-    price: 300000,
-    image: null,
-    tag: 'Custom',
-    specs: [],
-  },
+      v.range ? { label: 'Range', val: v.range } : null,
+      v.battery ? { label: 'Battery', val: v.battery } : null,
+      v.seats ? { label: 'Seats', val: String(v.seats) } : null,
+    ].filter(Boolean),
+  })),
+  { id: 'custom', name: 'Another vehicle', price: 0, image: null, tag: 'Your figure', specs: [] },
 ];
 
 const PERIOD_OPTIONS = [12, 24, 36, 48, 60];
@@ -104,14 +26,14 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
   const [customPrice, setCustomPrice] = useState(PRESET_VEHICLES[0].price);
   const [downPercent, setDownPercent] = useState(20);
   const [periodMonths, setPeriodMonths] = useState(36);
-  const [interestRate, setInterestRate] = useState(22);
+  const [interestRate, setInterestRate] = useState('');
   const sectionRef = useRef(null);
 
   // If a vehicle was selected from the Featured EV rail or elsewhere, preselect it
   useEffect(() => {
     if (!selectedVehicle) return;
     const match = PRESET_VEHICLES.find(
-      (v) => v.id === selectedVehicle.id || v.id === selectedVehicle.slug
+      (v) => v.id === String(selectedVehicle.id) || v.id === selectedVehicle.slug
     );
     if (match) {
       setVehicleId(match.id);
@@ -131,14 +53,17 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
 
   // Loan Calculation Engine
   const calculation = useMemo(() => {
-    const price = Math.max(1000, Number(vehiclePrice) || 0);
+    const price = Math.max(0, Number(vehiclePrice) || 0);
     const downAmount = Math.round(price * (downPercent / 100));
     const principal = Math.max(0, price - downAmount);
     const n = Number(periodMonths);
-    const annualRate = Number(interestRate);
+    const hasRate = interestRate !== '' && Number.isFinite(Number(interestRate));
+    const annualRate = hasRate ? Number(interestRate) : null;
 
     let monthly = 0;
-    if (annualRate <= 0) {
+    if (!hasRate) {
+      monthly = 0;
+    } else if (annualRate <= 0) {
       monthly = n > 0 ? principal / n : 0;
     } else {
       const r = annualRate / (12 * 100);
@@ -155,6 +80,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
       price,
       downAmount,
       principal,
+      hasRate,
       monthly: roundedMonthly,
       totalPayments,
       totalFinancingCost,
@@ -175,8 +101,12 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
       `• Down Payment: ${formatCedis(calculation.downAmount)} (${downPercent}%)`,
       `• Financed Amount: ${formatCedis(calculation.principal)}`,
       `• Repayment Period: ${periodMonths} months`,
-      `• Illustrative Interest Rate: ${interestRate}% p.a.`,
-      `• Estimated Monthly Repayment: ${formatCedis(calculation.monthly)}/month`,
+      calculation.hasRate
+        ? `• Rate I entered to sketch a payment: ${interestRate}% a year. This is not a Neon Auto rate.`
+        : '• Interest rate: not entered. No rate has been confirmed.',
+      calculation.hasRate
+        ? `• Sketched monthly repayment: ${formatCedis(calculation.monthly)}/month`
+        : '• Monthly repayment: not calculated.',
       `*Notice:* I understand this calculation is an illustrative estimate and not a formal financing offer. Please let me know what options may be available.`,
     ].join('\n\n');
 
@@ -184,7 +114,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
       const url = `https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent(message)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
     } else if (onEnquire) {
-      onEnquire(`Government Worker Financing Enquiry: ${vehicleName}`);
+      onEnquire(message.split('\n\n').slice(2).join('\n'));
     }
   };
 
@@ -202,13 +132,13 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
             <svg viewBox="0 0 20 20" fill="currentColor" className="gov-badge-icon" aria-hidden="true">
               <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" />
             </svg>
-            Public Sector & Civil Service Guidance
+            Government workers
           </div>
           <h2 id="gov-estimator-title" className="gov-title">
-            Your next car. A smarter way to plan.
+            Sketch a monthly payment.
           </h2>
           <p className="gov-subtitle">
-            Are you a government worker interested in flexible payment options? Explore an illustrative monthly repayment estimate and speak with our team about possible arrangements.
+            For government workers who want a figure to discuss. This is not an approved financing offer, and no eligibility rules have been confirmed.
           </p>
         </header>
 
@@ -267,7 +197,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
               </h4>
               <ul className="gov-advisory-list">
                 <li>
-                  <strong>Customer-led exploration:</strong> Tailored for teachers, healthcare workers, and public service professionals planning EV transition.
+                  <strong>Ask, don’t assume:</strong> No scheme, eligibility rule, or interest rate has been confirmed. Use this only to prepare a question for the team.
                 </li>
                 <li>
                   <strong>Zero sensitive data requested:</strong> We will never ask for CAGD passwords, Ghana Card numbers, payslips, or banking credentials.
@@ -301,7 +231,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
               >
                 {PRESET_VEHICLES.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.name} — {formatCedis(v.price)}
+                    {v.id === 'custom' || !v.price ? v.name : `${v.name} — ${formatCedis(v.price)}`}
                   </option>
                 ))}
               </select>
@@ -352,7 +282,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
               />
               <div className="gov-slider-ticks">
                 <span>10%</span>
-                <span>20% (Typical)</span>
+                <span>20%</span>
                 <span>30%</span>
                 <span>40%</span>
                 <span>50%</span>
@@ -379,44 +309,44 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
               </div>
             </div>
 
-            {/* Input 5: Illustrative Annual Interest Rate */}
             <div className="gov-field-group">
-              <div className="gov-label-row">
-                <label htmlFor="gov-rate-slider" className="gov-label">
-                  Illustrative Annual Rate
-                </label>
-                <span className="gov-label-val">{interestRate}% p.a.</span>
-              </div>
+              <label htmlFor="gov-rate-input" className="gov-label">
+                Rate to sketch (% a year)
+              </label>
               <input
-                id="gov-rate-slider"
-                type="range"
-                min="12"
-                max="32"
-                step="1"
-                className="gov-slider"
+                id="gov-rate-input"
+                type="number"
+                min="0"
+                max="100"
+                step="0.1"
+                inputMode="decimal"
+                className="gov-input"
                 value={interestRate}
-                onChange={(e) => setInterestRate(Number(e.target.value))}
+                placeholder="Leave blank. No rate is confirmed."
+                onChange={(e) => setInterestRate(e.target.value)}
               />
-              <div className="gov-slider-ticks">
-                <span>12%</span>
-                <span>18%</span>
-                <span>22% (Illustrative)</span>
-                <span>26%</span>
-                <span>32%</span>
-              </div>
+              <p className="gov-legal-disclaimer">Enter a rate only to sketch a payment. It is not a Neon Auto rate, and it is not an offer.</p>
             </div>
 
             {/* Calculation Output Box */}
             <div className="gov-result-box">
               <div className="gov-result-primary">
-                <span className="gov-result-label">Estimated Monthly Repayment</span>
-                <div className="gov-result-amount">
-                  {formatCedis(calculation.monthly)}
-                  <span className="gov-result-freq">/ month</span>
-                </div>
-                <span className="gov-result-subtext">
-                  Amortized over {periodMonths} months based on {interestRate}% illustrative rate
-                </span>
+                <span className="gov-result-label">Monthly repayment</span>
+                {calculation.hasRate ? (
+                  <>
+                    <div className="gov-result-amount">
+                      {formatCedis(calculation.monthly)}
+                      <span className="gov-result-freq">/ month</span>
+                    </div>
+                    <span className="gov-result-subtext">
+                      Sketch over {periodMonths} months at the {interestRate}% rate you entered. Not an offer.
+                    </span>
+                  </>
+                ) : (
+                  <span className="gov-result-subtext">
+                    No monthly figure yet. A rate has not been confirmed. Ask the team, or enter a rate above only as a sketch.
+                  </span>
+                )}
               </div>
 
               <div className="gov-breakdown-grid">
@@ -428,14 +358,18 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
                   <span className="gov-breakdown-label">Financed Amount</span>
                   <strong className="gov-breakdown-val">{formatCedis(calculation.principal)}</strong>
                 </div>
-                <div className="gov-breakdown-item">
-                  <span className="gov-breakdown-label">Total Financing Cost</span>
-                  <strong className="gov-breakdown-val">{formatCedis(calculation.totalFinancingCost)}</strong>
-                </div>
-                <div className="gov-breakdown-item">
-                  <span className="gov-breakdown-label">Total Commitment</span>
-                  <strong className="gov-breakdown-val">{formatCedis(calculation.totalCommitment)}</strong>
-                </div>
+                {calculation.hasRate && (
+                  <>
+                    <div className="gov-breakdown-item">
+                      <span className="gov-breakdown-label">Total Financing Cost</span>
+                      <strong className="gov-breakdown-val">{formatCedis(calculation.totalFinancingCost)}</strong>
+                    </div>
+                    <div className="gov-breakdown-item">
+                      <span className="gov-breakdown-label">Total Commitment</span>
+                      <strong className="gov-breakdown-val">{formatCedis(calculation.totalCommitment)}</strong>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Action Button: Discuss Payment Options */}
@@ -448,7 +382,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
                   <path d="M16 3a12 12 0 0 0-10.4 18L4 28l7.2-1.6A12 12 0 1 0 16 3Zm0 22a10 10 0 0 1-5-1.3l-.4-.2-4.1.9.9-4-.3-.5A10 10 0 1 1 16 25Z" />
                   <path d="M11 9c-.4 0-.9.2-1.1.6-.5.6-.8 1.3-.8 2.1 0 2.3 2 4.8 3.5 6.1 2.2 2 4.7 3 6.2 2.8 1-.2 2-1.1 2.2-1.9.2-.7.2-1-.2-1.2l-2.5-1.2c-.3-.1-.5-.1-.7.2l-1.1 1.3c-.2.2-.4.2-.7.1-1.7-.7-3.1-1.9-4-3.5-.2-.3-.1-.5.1-.7l.8-1c.2-.3.3-.5.1-.8L11.7 9c-.1-.2-.4-.2-.7-.2Z" />
                 </svg>
-                Discuss Payment Options
+                Ask about payment options
               </button>
             </div>
 

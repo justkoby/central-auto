@@ -7,9 +7,9 @@ Customer-facing brand is Neon Auto Ltd (`src/data/brands.js`). The npm package n
 Do not point these hosts at the site until the names are registered. This build is not a production deploy.
 
 1. Build with `npm run build` and publish the `dist/` folder to the existing static host, on a staging slot if one exists.
-2. When `neonautoltd.com` should be canonical, set `canonicalHost` in `src/data/brands.js` to `neonautoltd.com` and rebuild. That injects `canonical`, `og:url` and `og:image`. Add both `neonautoltd.com` and `www.neonautoltd.com` as the site’s domains. Redirect `www` to the apex at the host (301).
-3. Point `evneon.com` and `www.evneon.com` at the same build for now. The app 301s those hosts to `https://neonautoltd.com` (see `redirects` in `src/data/brands.js`). Prefer the same 301 at the DNS/host if it can redirect before the app loads. Remove those redirects when EV Neon has its own app.
-4. Leave the current live domain on its current deployment until this branch is approved.
+2. Activate SEO only after `neonautoltd.com` serves this build. In `src/data/brands.js`, set `canonicalHost` to `neonautoltd.com`, then run `npm run build`. The build injects `canonical`, `og:url`, and `og:image` (`ogImage` is already set). Leave `canonicalHost` as `null` until then, so the tags are not published against a domain that is not live. Add both `neonautoltd.com` and `www.neonautoltd.com` on the host, and redirect `www` to the apex.
+3. When `evneon.com` exists, add a temporary host redirect for `evneon.com` and `www.evneon.com` to `https://neonautoltd.com`. Use HTTP 302 or 307, not 301, because EV Neon will later have its own site. If both names already point at this build before that host rule exists, `src/main.jsx` sends those hostnames to the same URL in the browser. That fallback is not a permanent redirect. Remove it when EV Neon has its own app.
+4. Do not replace the current live deployment until this branch is approved and the new domains are registered.
 
 React 19 + Vite, with a reference-inspired full-bleed automotive hero and interactive inventory.
 
