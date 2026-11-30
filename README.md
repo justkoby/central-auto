@@ -2,14 +2,17 @@
 
 Customer-facing brand is Neon Auto Ltd (`src/data/brands.js`). The npm package name stays `central-auto` so the existing deploy is unchanged. Products carry a `brands` list; the current catalog is `neon`.
 
-## Domains
+## Domains & technical SEO
 
-Do not point these hosts at the site until the names are registered. This build is not a production deploy.
+Primary domain: `https://neonautoltd.com`. Configuration details: `docs/DOMAIN-AND-HOSTINGER.md`. Audit notes: `docs/TECHNICAL-SEO-AUDIT.md`. SEO source of truth: `src/data/seo.js`.
 
-1. Build with `npm run build` and publish the `dist/` folder to the existing static host, on a staging slot if one exists.
-2. Activate SEO only after `neonautoltd.com` serves this build. In `src/data/brands.js`, set `canonicalHost` to `neonautoltd.com`, then run `npm run build`. The build injects `canonical`, `og:url`, and `og:image` (`ogImage` is already set). Leave `canonicalHost` as `null` until then, so the tags are not published against a domain that is not live. Add both `neonautoltd.com` and `www.neonautoltd.com` on the host, and redirect `www` to the apex.
-3. When `evneon.com` exists, add a temporary host redirect for `evneon.com` and `www.evneon.com` to `https://neonautoltd.com`. Use HTTP 302 or 307, not 301, because EV Neon will later have its own site. If both names already point at this build before that host rule exists, `src/main.jsx` sends those hostnames to the same URL in the browser. That fallback is not a permanent redirect. Remove it when EV Neon has its own app.
-4. Do not replace the current live deployment until this branch is approved and the new domains are registered.
+1. Build with `npm run build` and publish `dist/` to a staging slot first.
+2. Activate production canonical / absolute Open Graph URLs only after apex `neonautoltd.com` serves this build: set `NEON_CANONICAL_ACTIVE=1` (see `.env.example`), rebuild, redeploy. Until then those absolute tags stay out of the HTML.
+3. Staging / preview: set `NEON_NOINDEX=1` and protect with host authentication. Do not rely on `robots.txt` alone.
+4. Add both `neonautoltd.com` and `www.neonautoltd.com` on the host; **301** `www` → apex. Prefer Hostinger panel redirects (`.htaccess` only if Apache hosting confirms support).
+5. When `evneon.com` exists, use a temporary **302/307** to `https://neonautoltd.com`. `src/main.jsx` is a browser fallback only. Remove it when EV Neon has its own app.
+6. `centralautoltd.com` → apex **301** only after migration approval.
+7. Do not replace production until this branch is approved.
 
 React 19 + Vite, with a reference-inspired full-bleed automotive hero and interactive inventory.
 

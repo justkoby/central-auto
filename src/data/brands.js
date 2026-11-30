@@ -1,29 +1,57 @@
-// One build. Prefer a host 302 or 307 from evneon.com to neonautoltd.com.
-// The browser fallback in main.jsx is only if both names already hit this build.
-// To split later: give `evneon` the same fields as `neon`, drop it from
-// `redirects`, and return that brand from resolveBrand.
-// A second Vite app in this repo is the point to do that — not a new repository.
+/**
+ * Brand configuration — Neon Auto Ltd
+ * SEO fields live in seo.js and are shared with the Vite HTML plugin.
+ *
+ * One build. Prefer a host 302 or 307 from evneon.com to neonautoltd.com.
+ * The browser fallback in main.jsx is only if both names already hit this build.
+ * To split later: give `evneon` the same fields as `neon`, drop it from
+ * `redirects`, and return that brand from resolveBrand.
+ * A second Vite app in this repo is the point to do that — not a new repository.
+ */
+import {
+  seo,
+  SITE_ORIGIN,
+  absoluteUrl,
+  readSeoBuildFlags,
+} from './seo.js';
 
 export const brands = {
   neon: {
     id: 'neon',
-    legalName: 'Neon Auto Ltd',
+    name: seo.siteName,
+    legalName: seo.siteName,
     shortName: 'Neon Auto',
+    tagline: 'Electric cars & EV solutions in Ghana',
     domain: 'neonautoltd.com',
     hosts: ['neonautoltd.com', 'www.neonautoltd.com', 'evneon.com', 'www.evneon.com'],
-    title: 'Neon Auto Ltd — Electric Starts Here',
-    description: 'Neon Auto Ltd. Premium electric vehicles, automotive solutions and vehicle sourcing in Ghana.',
     location: 'Accra, Ghana',
-    themeColor: '#003428',
-    logo: '/logo.svg',
-    // Set to neonautoltd.com once that host serves this build. Until then
-    // canonical, og:url and og:image stay out of the HTML.
-    canonicalHost: null,
-    ogImage: '/assets/featured-ev/cars/atto-3/full.webp',
+    themeColor: seo.themeColor,
+    logo: seo.logoPath,
+    colors: {
+      primary: seo.themeColor,
+      accent: '#E8B923',
+      onPrimary: '#ffffff',
+      surface: '#ffffff',
+      text: '#0a0a0a',
+    },
     storageKey: 'neon-auto-saved',
     legacyStorageKey: 'central-auto-saved',
     whatsappNumber: null,
     email: null,
+    seo: {
+      title: seo.title,
+      description: seo.description,
+      siteName: seo.siteName,
+      siteUrl: SITE_ORIGIN,
+      locale: seo.locale,
+      htmlLang: seo.htmlLang,
+      ogType: seo.ogType,
+      ogImage: seo.ogImagePath,
+      ogImageWidth: seo.ogImageWidth,
+      ogImageHeight: seo.ogImageHeight,
+      ogImageAlt: seo.ogImageAlt,
+      twitterCard: seo.twitterCard,
+    },
   },
   evneon: {
     id: 'evneon',
@@ -35,9 +63,10 @@ export const brands = {
   },
 };
 
+/** Temporary browser fallback until host-level redirects exist. Prefer HTTP 302/307. */
 export const redirects = {
-  'evneon.com': 'https://neonautoltd.com',
-  'www.evneon.com': 'https://neonautoltd.com',
+  'evneon.com': SITE_ORIGIN,
+  'www.evneon.com': SITE_ORIGIN,
 };
 
 export function redirectTarget(hostname = '') {
@@ -46,33 +75,110 @@ export function redirectTarget(hostname = '') {
 
 export function resolveBrand(hostname = '') {
   const host = String(hostname).toLowerCase();
-  const match = Object.values(brands).find((brand) => brand.status !== 'planned' && brand.hosts?.includes(host));
+  const match = Object.values(brands).find(
+    (brand) => brand.status !== 'planned' && brand.hosts?.includes(host),
+  );
   return match || brands.neon;
 }
 
-export const activeBrand = resolveBrand(typeof location !== 'undefined' ? location.hostname : '');
+export const activeBrand = resolveBrand(
+  typeof location !== 'undefined' ? location.hostname : '',
+);
 
+export function brandSeo(brand = activeBrand) {
+  return brand.seo || {};
+}
+
+/**
+ * Apply brand to document: title, meta, theme-color, favicon, CSS vars, OG/Twitter.
+ * Absolute canonical / og:url / og:image only when NEON_CANONICAL_ACTIVE was true at build
+ * (window.__NEON_SEO__) or via VITE_NEON_CANONICAL_ACTIVE at runtime.
+ */
 export function applyDocumentBrand(brand = activeBrand) {
   if (typeof document === 'undefined') return;
-  document.title = brand.title;
-  const meta = (selector, value) => document.head.querySelector(selector)?.setAttribute('content', value);
-  meta('meta[name="application-name"]', brand.legalName);
-  meta('meta[name="description"]', brand.description);
-  meta('meta[property="og:site_name"]', brand.legalName);
-  meta('meta[property="og:title"]', brand.title);
-  meta('meta[property="og:description"]', brand.description);
-  meta('meta[name="theme-color"]', brand.themeColor);
-  if (!brand.canonicalHost) return;
-  const origin = `https://${brand.canonicalHost}`;
-  let canonical = document.head.querySelector('link[rel="canonical"]');
-  if (!canonical) {
-    canonical = document.createElement('link');
-    canonical.rel = 'canonical';
-    document.head.appendChild(canonical);
+  const seoMeta = brandSeo(brand);
+  const flags =
+    (typeof window !== 'undefined' && window.__NEON_SEO__) ||
+    readSeoBuildFlags(
+      typeof import.meta !== 'undefined' && import.meta.env
+        ? {
+            NEON_CANONICAL_ACTIVE: import.meta.env.VITE_NEON_CANONICAL_ACTIVE,
+            NEON_NOINDEX: import.meta.env.VITE_NEON_NOINDEX,
+          }
+        : {},
+    );
+
+  document.title = seoMeta.title || brand.legalName;
+  document.documentElement.lang = seoMeta.htmlLang || 'en-GH';
+
+  setMeta('name', 'application-name', brand.legalName);
+  setMeta('name', 'description', seoMeta.description);
+  setMeta('name', 'theme-color', brand.themeColor || brand.colors?.primary);
+  setMeta(
+    'name',
+    'robots',
+    flags.noindex ? 'noindex, nofollow' : 'index, follow',
+  );
+
+  setMeta('property', 'og:title', seoMeta.title);
+  setMeta('property', 'og:description', seoMeta.description);
+  setMeta('property', 'og:type', seoMeta.ogType || 'website');
+  setMeta('property', 'og:site_name', seoMeta.siteName || brand.legalName);
+  setMeta('property', 'og:locale', seoMeta.locale || 'en_GH');
+  setMeta('name', 'twitter:card', seoMeta.twitterCard || 'summary_large_image');
+  setMeta('name', 'twitter:title', seoMeta.title);
+  setMeta('name', 'twitter:description', seoMeta.description);
+
+  if (flags.canonicalActive) {
+    const home = absoluteUrl('/');
+    const image = absoluteUrl(seoMeta.ogImage || seo.ogImagePath);
+    setLink('canonical', home);
+    setMeta('property', 'og:url', home);
+    setMeta('property', 'og:image', image);
+    setMeta('property', 'og:image:secure_url', image);
+    setMeta('property', 'og:image:width', String(seoMeta.ogImageWidth || 1200));
+    setMeta('property', 'og:image:height', String(seoMeta.ogImageHeight || 630));
+    setMeta('property', 'og:image:alt', seoMeta.ogImageAlt || '');
+    setMeta('name', 'twitter:image', image);
   }
-  canonical.href = `${origin}/`;
-  meta('meta[property="og:url"]', `${origin}/`);
-  if (brand.ogImage) meta('meta[property="og:image"]', `${origin}${brand.ogImage}`);
+
+  const link =
+    document.querySelector('link[rel="icon"]') || document.createElement('link');
+  link.rel = 'icon';
+  link.type = 'image/svg+xml';
+  link.href = brand.logo || '/logo.svg';
+  if (!link.parentNode) document.head.appendChild(link);
+
+  const root = document.documentElement;
+  if (brand.colors) {
+    root.style.setProperty('--brand-primary', brand.colors.primary);
+    root.style.setProperty('--brand-accent', brand.colors.accent);
+    root.style.setProperty('--brand-on-primary', brand.colors.onPrimary);
+    root.style.setProperty('--brand-surface', brand.colors.surface);
+    root.style.setProperty('--brand-text', brand.colors.text);
+  }
+}
+
+function setMeta(attr, key, content) {
+  if (content == null || content === '') return;
+  let el = document.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function setLink(rel, href) {
+  if (!href) return;
+  let el = document.querySelector(`link[rel="${rel}"]`);
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', rel);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', href);
 }
 
 if (typeof process !== 'undefined' && process.argv?.[1]?.includes('brands.js')) {
@@ -86,8 +192,8 @@ if (typeof process !== 'undefined' && process.argv?.[1]?.includes('brands.js')) 
   expect('www.evneon.com', 'neon');
   expect('localhost', 'neon');
   expect('unknown.example', 'neon');
-  if (redirectTarget('evneon.com') !== 'https://neonautoltd.com') throw new Error('evneon redirect');
-  if (redirectTarget('www.evneon.com') !== 'https://neonautoltd.com') throw new Error('www evneon redirect');
+  if (redirectTarget('evneon.com') !== SITE_ORIGIN) throw new Error('evneon redirect');
+  if (redirectTarget('www.evneon.com') !== SITE_ORIGIN) throw new Error('www evneon redirect');
   if (redirectTarget('neonautoltd.com') !== '') throw new Error('neon must not redirect');
   if (redirectTarget('localhost') !== '') throw new Error('localhost must not redirect');
   console.log('brands ok');
