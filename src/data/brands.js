@@ -146,7 +146,7 @@ export function applyDocumentBrand(brand = activeBrand) {
     document.querySelector('link[rel="icon"]') || document.createElement('link');
   link.rel = 'icon';
   link.type = 'image/svg+xml';
-  link.href = brand.logo || '/logo.svg';
+  link.href = brand.logo || '/assets/neon-logo.svg';
   if (!link.parentNode) document.head.appendChild(link);
 
   const root = document.documentElement;

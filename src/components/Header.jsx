@@ -40,7 +40,7 @@ export default function Header({ savedCount, savedOnly, onSaved, onContact }) {
     <header className={`site-nav ${solid || open ? 'is-solid' : ''} ${open ? 'is-menu-open' : ''}`}>
       <nav aria-label="Main navigation">
         <a className="logo" href="#" aria-label={`${business.name} home`} onClick={close}>
-          <img src={activeBrand.logo} alt="" width="640" height="220" decoding="async" fetchPriority="high" />
+          <img src={activeBrand.logo} alt="" width="567" height="567" decoding="async" fetchPriority="high" />
         </a>
         <div id="main-navigation" className={`navlinks ${open ? 'open' : ''}`}>
           {links.map(([href, label], i) => (

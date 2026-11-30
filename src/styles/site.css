@@ -1282,7 +1282,7 @@ footer {
   margin: 0 0 4px;
 }
 .footer-logo img {
-  width: 180px;
+  width: 72px;
   max-width: 100%;
   height: auto;
   filter: brightness(0) invert(1);
@@ -1664,7 +1664,7 @@ textarea { resize: vertical; }
     font-size: 0.84rem;
   }
   .footer-logo img {
-    width: 140px;
+    width: 64px;
   }
   .footer-bottom {
     margin-top: 20px;

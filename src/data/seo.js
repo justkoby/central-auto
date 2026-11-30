@@ -28,7 +28,7 @@ export const seo = {
     locality: 'Accra',
     country: 'GH',
   },
-  logoPath: '/logo.svg',
+  logoPath: '/assets/neon-logo.svg',
 };
 
 /** Public indexable routes for sitemap generation. Homepage only for the current SPA. */
