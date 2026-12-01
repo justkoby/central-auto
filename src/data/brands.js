@@ -36,7 +36,7 @@ export const brands = {
     },
     storageKey: 'neon-auto-saved',
     legacyStorageKey: 'central-auto-saved',
-    whatsappNumber: null,
+    whatsappNumber: '233555551577',
     email: null,
     seo: {
       title: seo.title,
