@@ -27,6 +27,7 @@ export const brands = {
     location: 'Accra, Ghana',
     themeColor: seo.themeColor,
     logo: seo.logoPath,
+    logoOnDark: '/assets/neon-logo-white.svg',
     colors: {
       primary: seo.themeColor,
       accent: '#E8B923',

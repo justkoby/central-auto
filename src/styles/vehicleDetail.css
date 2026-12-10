@@ -10,6 +10,7 @@
   font-weight: 650;
 }
 .vehicle-detail-header a:last-child { text-decoration: underline; text-underline-offset: 4px; }
+.vehicle-detail-header img { height: 44px; width: auto; }
 .vehicle-detail { padding-block: clamp(26px, 5vw, 72px); }
 .vehicle-detail-top {
   display: grid;

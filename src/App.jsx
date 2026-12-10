@@ -178,7 +178,7 @@ export default function App() {
           <div className="footer-top">
             <div className="footer-brand-col">
               <a className="footer-logo" href="#" aria-label={`${business.name}, back to top`}>
-                <img src={activeBrand.logo} alt={business.name} width="567" height="567" decoding="async" loading="lazy" />
+                <img src={activeBrand.logoOnDark} alt={business.name} width="553" height="148" decoding="async" loading="lazy" />
               </a>
               <p className="footer-tagline">
                 Premium electric vehicles, verified sourcing, and advisory for Ghana.

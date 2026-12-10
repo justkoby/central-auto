@@ -79,7 +79,7 @@ export default function VehicleDetail({ vehicle, onQuote }) {
   return <>
     <a className="skip-link" href="#vehicle-content">Skip to vehicle details</a>
     <header className="vehicle-detail-header">
-      <a href="./"><img src={activeBrand.logo} alt={`${activeBrand.shortName} home`} width="52" height="52" /></a>
+      <a href="./"><img src={activeBrand.logo} alt={`${activeBrand.shortName} home`} width="553" height="148" /></a>
       <a href="./#inventory">← Back to the collection</a>
     </header>
     <main className="vehicle-detail" id="vehicle-content">
