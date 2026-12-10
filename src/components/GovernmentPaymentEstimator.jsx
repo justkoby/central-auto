@@ -4,10 +4,9 @@ import { publicVehicles } from '../data/vehicles';
 import '../styles/governmentPaymentEstimator.css';
 
 const PRESET_VEHICLES = [
-  ...publicVehicles.filter((v) => Number.isFinite(v.price)).map((v) => ({
+  ...publicVehicles.map((v) => ({
     id: String(v.id),
     name: `${v.make} ${v.model}`,
-    price: v.price,
     image: v.image,
     tag: v.status,
     specs: [
@@ -16,32 +15,25 @@ const PRESET_VEHICLES = [
       v.seats ? { label: 'Seats', val: String(v.seats) } : null,
     ].filter(Boolean),
   })),
-  { id: 'custom', name: 'Another vehicle', price: 0, image: null, tag: 'Your figure', specs: [] },
+  { id: 'custom', name: 'Another vehicle', image: null, tag: 'Your figure', specs: [] },
 ];
 
 const PERIOD_OPTIONS = [12, 24, 36, 48, 60];
 
 export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire }) {
   const [vehicleId, setVehicleId] = useState(PRESET_VEHICLES[0].id);
-  const [customPrice, setCustomPrice] = useState(PRESET_VEHICLES[0].price);
+  const [quotedPrice, setQuotedPrice] = useState('');
   const [downPercent, setDownPercent] = useState(20);
   const [periodMonths, setPeriodMonths] = useState(36);
   const [interestRate, setInterestRate] = useState('');
   const sectionRef = useRef(null);
 
-  // If a vehicle was selected from the Featured EV rail or elsewhere, preselect it
   useEffect(() => {
     if (!selectedVehicle) return;
     const match = PRESET_VEHICLES.find(
       (v) => v.id === String(selectedVehicle.id) || v.id === selectedVehicle.slug
     );
-    if (match) {
-      setVehicleId(match.id);
-      setCustomPrice(match.price);
-    } else if (selectedVehicle.priceValue) {
-      setVehicleId('custom');
-      setCustomPrice(selectedVehicle.priceValue);
-    }
+    if (match) setVehicleId(match.id);
   }, [selectedVehicle]);
 
   const activeVehicle = useMemo(
@@ -49,11 +41,11 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
     [vehicleId]
   );
 
-  const vehiclePrice = vehicleId === 'custom' ? customPrice : activeVehicle.price;
+  const enteredPrice = Number(quotedPrice);
+  const hasPrice = quotedPrice !== '' && Number.isFinite(enteredPrice) && enteredPrice > 0;
 
-  // Loan Calculation Engine
   const calculation = useMemo(() => {
-    const price = Math.max(0, Number(vehiclePrice) || 0);
+    const price = hasPrice ? enteredPrice : 0;
     const downAmount = Math.round(price * (downPercent / 100));
     const principal = Math.max(0, price - downAmount);
     const n = Number(periodMonths);
@@ -86,29 +78,25 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
       totalFinancingCost,
       totalCommitment,
     };
-  }, [vehiclePrice, downPercent, periodMonths, interestRate]);
+  }, [hasPrice, enteredPrice, downPercent, periodMonths, interestRate]);
 
   const formatCedis = (num) => 'GH₵ ' + Math.round(num).toLocaleString('en-GH');
 
   // Handle WhatsApp Click with prefilled message
   const handleWhatsAppEnquiry = () => {
-    const vehicleName = vehicleId === 'custom' ? 'a vehicle' : activeVehicle.name;
+    const vehicleName = vehicleId === 'custom' ? 'Another vehicle' : activeVehicle.name;
     const message = [
       `*${business.name} — Payment Planning Enquiry*`,
-      `Hello, I would like to explore vehicle payment options based on my estimate:`,
-      `• Selected Vehicle: ${vehicleName}`,
-      `• Indicative Vehicle Price: ${formatCedis(calculation.price)}`,
-      `• Down Payment: ${formatCedis(calculation.downAmount)} (${downPercent}%)`,
-      `• Financed Amount: ${formatCedis(calculation.principal)}`,
-      `• Repayment Period: ${periodMonths} months`,
-      calculation.hasRate
-        ? `• Rate I entered to sketch a payment: ${interestRate}% a year. This is not a Neon Auto rate.`
-        : '• Interest rate: not entered. No rate has been confirmed.',
-      calculation.hasRate
-        ? `• Sketched monthly repayment: ${formatCedis(calculation.monthly)}/month`
-        : '• Monthly repayment: not calculated.',
-      `*Notice:* I understand this calculation is an illustrative estimate and not a formal financing offer. Please let me know what options may be available.`,
-    ].join('\n\n');
+      `Hello, I would like to explore vehicle payment options:`,
+      `• Selected vehicle: ${vehicleName}`,
+      hasPrice ? `• Quoted or estimated price: ${formatCedis(calculation.price)}` : '',
+      hasPrice ? `• Deposit: ${formatCedis(calculation.downAmount)} (${downPercent}%)` : '',
+      hasPrice ? `• Amount to finance: ${formatCedis(calculation.principal)}` : '',
+      hasPrice ? `• Repayment period: ${periodMonths} months` : '',
+      calculation.hasRate ? `• Annual interest rate I entered: ${interestRate}%. This is not a Neon Auto rate.` : '',
+      hasPrice && calculation.hasRate ? `• Estimated monthly payment: ${formatCedis(calculation.monthly)}/month` : '',
+      `*Notice:* For planning only. Financing terms and eligibility are subject to confirmation.`,
+    ].filter(Boolean).join('\n\n');
 
     if (business.whatsappNumber) {
       const url = `https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent(message)}`;
@@ -135,10 +123,10 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
             Government workers
           </div>
           <h2 id="gov-estimator-title" className="gov-title">
-            Sketch a monthly payment.
+            Estimate your monthly payment
           </h2>
           <p className="gov-subtitle">
-            For government workers who want a figure to discuss. This is not an approved financing offer, and no eligibility rules have been confirmed.
+            For planning only. Financing terms and eligibility are subject to confirmation.
           </p>
         </header>
 
@@ -165,16 +153,14 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
                     <circle cx="8.5" cy="8.5" r="1.5" />
                     <polyline points="21 15 16 10 5 21" />
                   </svg>
-                  <span>Custom Vehicle Calculation</span>
+                  <span>Another vehicle</span>
                 </div>
               )}
 
               <div className="gov-vehicle-summary">
                 <span className="gov-vehicle-selected-label">Selected Vehicle</span>
                 <h3 className="gov-vehicle-name">{activeVehicle.name}</h3>
-                <div className="gov-vehicle-price-tag">
-                  {formatCedis(calculation.price)}
-                </div>
+                <div className="gov-vehicle-price-tag">Price on request</div>
                 {activeVehicle.specs && activeVehicle.specs.length > 0 && (
                   <div className="gov-vehicle-spec-pills">
                     {activeVehicle.specs.map((s) => (
@@ -220,43 +206,28 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
                 id="gov-vehicle-select"
                 className="gov-select"
                 value={vehicleId}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setVehicleId(id);
-                  const found = PRESET_VEHICLES.find((v) => v.id === id);
-                  if (found && id !== 'custom') {
-                    setCustomPrice(found.price);
-                  }
-                }}
+                onChange={(e) => setVehicleId(e.target.value)}
               >
                 {PRESET_VEHICLES.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.id === 'custom' || !v.price ? v.name : `${v.name} — ${formatCedis(v.price)}`}
-                  </option>
+                  <option key={v.id} value={v.id}>{v.name}</option>
                 ))}
               </select>
             </div>
 
             {/* Input 2: Price in GH₵ */}
             <div className="gov-field-group">
-              <div className="gov-label-row">
-                <label htmlFor="gov-price-input" className="gov-label">
-                  Indicative Vehicle Price
-                </label>
-                <span className="gov-label-val">{formatCedis(calculation.price)}</span>
-              </div>
+              <label htmlFor="gov-price-input" className="gov-label">
+                Enter your quoted or estimated price (GH₵)
+              </label>
               <input
                 id="gov-price-input"
                 type="number"
-                min="50000"
-                max="1500000"
-                step="5000"
+                min="1"
+                step="1"
+                inputMode="numeric"
                 className="gov-input"
-                value={vehiclePrice}
-                onChange={(e) => {
-                  setVehicleId('custom');
-                  setCustomPrice(Number(e.target.value) || 0);
-                }}
+                value={quotedPrice}
+                onChange={(e) => setQuotedPrice(e.target.value)}
               />
             </div>
 
@@ -267,7 +238,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
                   Down Payment
                 </label>
                 <span className="gov-label-val">
-                  {downPercent}% ({formatCedis(calculation.downAmount)})
+                  {downPercent}%{hasPrice ? ` (${formatCedis(calculation.downAmount)})` : ''}
                 </span>
               </div>
               <input
@@ -311,7 +282,7 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
 
             <div className="gov-field-group">
               <label htmlFor="gov-rate-input" className="gov-label">
-                Rate to sketch (% a year)
+                Annual interest rate (%)
               </label>
               <input
                 id="gov-rate-input"
@@ -322,55 +293,42 @@ export default function GovernmentPaymentEstimator({ selectedVehicle, onEnquire 
                 inputMode="decimal"
                 className="gov-input"
                 value={interestRate}
-                placeholder="Leave blank. No rate is confirmed."
                 onChange={(e) => setInterestRate(e.target.value)}
               />
-              <p className="gov-legal-disclaimer">Enter a rate only to sketch a payment. It is not a Neon Auto rate, and it is not an offer.</p>
             </div>
 
             {/* Calculation Output Box */}
             <div className="gov-result-box">
-              <div className="gov-result-primary">
-                <span className="gov-result-label">Monthly repayment</span>
-                {calculation.hasRate ? (
-                  <>
-                    <div className="gov-result-amount">
-                      {formatCedis(calculation.monthly)}
-                      <span className="gov-result-freq">/ month</span>
+              {!hasPrice ? (
+                <div className="gov-result-primary gov-result-start">
+                  <span>Enter a vehicle price to start</span>
+                </div>
+              ) : (
+                <>
+                  {calculation.hasRate && (
+                    <div className="gov-result-primary">
+                      <span className="gov-result-label">Estimated monthly payment</span>
+                      <div className="gov-result-amount">
+                        {formatCedis(calculation.monthly)}
+                        <span className="gov-result-freq">/ month</span>
+                      </div>
+                      <span className="gov-result-subtext">
+                        Over {periodMonths} months at the {interestRate}% rate you entered. For planning only.
+                      </span>
                     </div>
-                    <span className="gov-result-subtext">
-                      Sketch over {periodMonths} months at the {interestRate}% rate you entered. Not an offer.
-                    </span>
-                  </>
-                ) : (
-                  <span className="gov-result-subtext">
-                    No monthly figure yet. A rate has not been confirmed. Ask the team, or enter a rate above only as a sketch.
-                  </span>
-                )}
-              </div>
-
-              <div className="gov-breakdown-grid">
-                <div className="gov-breakdown-item">
-                  <span className="gov-breakdown-label">Down Payment</span>
-                  <strong className="gov-breakdown-val">{formatCedis(calculation.downAmount)}</strong>
-                </div>
-                <div className="gov-breakdown-item">
-                  <span className="gov-breakdown-label">Financed Amount</span>
-                  <strong className="gov-breakdown-val">{formatCedis(calculation.principal)}</strong>
-                </div>
-                {calculation.hasRate && (
-                  <>
+                  )}
+                  <div className="gov-breakdown-grid">
                     <div className="gov-breakdown-item">
-                      <span className="gov-breakdown-label">Total Financing Cost</span>
-                      <strong className="gov-breakdown-val">{formatCedis(calculation.totalFinancingCost)}</strong>
+                      <span className="gov-breakdown-label">Deposit</span>
+                      <strong className="gov-breakdown-val">{formatCedis(calculation.downAmount)}</strong>
                     </div>
                     <div className="gov-breakdown-item">
-                      <span className="gov-breakdown-label">Total Commitment</span>
-                      <strong className="gov-breakdown-val">{formatCedis(calculation.totalCommitment)}</strong>
+                      <span className="gov-breakdown-label">Amount to finance</span>
+                      <strong className="gov-breakdown-val">{formatCedis(calculation.principal)}</strong>
                     </div>
-                  </>
-                )}
-              </div>
+                  </div>
+                </>
+              )}
 
               {/* Action Button: Discuss Payment Options */}
               <button

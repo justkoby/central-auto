@@ -114,22 +114,17 @@
 .gov-vehicle-img-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #ffffff;
+  aspect-ratio: 3 / 2;
+  background: #f1f1ed;
   border-radius: 14px;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 0 0 1px rgba(17, 22, 29, 0.04);
 }
 
 .gov-vehicle-img {
-  width: 90%;
-  height: auto;
-  max-height: 85%;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 16px rgba(17, 22, 29, 0.1));
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .gov-vehicle-badge {
@@ -149,7 +144,7 @@
 
 .gov-vehicle-img-placeholder {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 3 / 2;
   background: #f1f1ed;
   border-radius: 14px;
   display: flex;
@@ -479,6 +474,15 @@
   font-family: 'Inter', sans-serif;
   font-size: 0.76rem;
   color: rgba(255, 255, 255, 0.5);
+}
+
+.gov-result-start {
+  border-bottom: none;
+  padding-bottom: 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
 }
 
 /* Breakdown Grid */
