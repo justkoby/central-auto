@@ -168,7 +168,7 @@ export default function Inventory({ filters, setFilters, onFilterSearch, searchS
         </div>
       )}
       <div className="inventory-foot">
-        <span>Supplier imagery. Ask about Ghana pricing and availability.</span>
+        <span>Illustrative vehicle renders. Ask about Ghana pricing and availability.</span>
         <a className="text-link" href="#source">Can’t find your car? We’ll source it</a>
       </div>
     </section>

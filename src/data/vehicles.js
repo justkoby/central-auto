@@ -7,7 +7,7 @@ export const vehicles = brochureVehicles.map((vehicle) => {
   const batteries = [...new Set(vehicle.trims.map((trim) => trim.battery))].sort((a, b) => a - b);
   const years = [...new Set(vehicle.trims.map((trim) => trim.year))].sort((a, b) => a - b);
   const photos = vehicle.photos.map((photo) => ({
-    ...photo, src: `/assets/vehicle-gallery/${vehicle.slug}-${photo.angle}.webp`,
+    ...photo, src: `/assets/vehicle-gallery/${vehicle.slug}-${photo.angle}.webp?v=2`,
   }));
   return {
     ...vehicle, photos, image: photos[0].src, year: years.at(-1), years,

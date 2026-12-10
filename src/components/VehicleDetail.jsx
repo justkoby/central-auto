@@ -125,7 +125,7 @@ export default function VehicleDetail({ vehicle, onQuote }) {
             ['Kerb weight', `${trim.weight.toLocaleString('en-GH')} kg`], ['Seats', vehicle.seats],
           ]} />
         </details>
-        <p className="vehicle-detail-note">{vehicle.photoNote ? 'Specifications are from the supplier brochure.' : 'Photos and specs are from the supplier brochure.'} Confirm equipment, charge-port compatibility and warranty with Neon Auto for the vehicle supplied.</p>
+        <p className="vehicle-detail-note">{vehicle.photoNote ? 'Specifications are from the supplier brochure.' : 'Images are illustrative vehicle renders. Specifications are from the supplier brochure.'} Confirm equipment, charge-port compatibility and warranty with Neon Auto for the vehicle supplied.</p>
       </section>
     </main>
   </>;

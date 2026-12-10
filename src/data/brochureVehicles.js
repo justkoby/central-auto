@@ -48,14 +48,14 @@ export const brochureVehicles = [
   {
     id: 20, slug: 'qin-l', make: 'BYD', model: 'Qin L EV', type: 'Sedan', seats: 5,
     drive: 'Rear-wheel drive', dimensions: '4,720 × 1,880 × 1,495 mm', wheelbase: '2,820 mm', tyres: '225/50 R18',
-    photos: [photo('qin-family', 'Exterior · Qin family reference. Exact EV trim to be confirmed.')],
+    photos: [photo('qin-family', 'Exterior · Qin L EV front three-quarter render')],
     trims: [trim('545 km Cloud Chassis', 2025, 545, 56.64, 160, 330, 1800, '103 kW · about 24 minutes (30–80%)',
       ['Panoramic sunroof', 'Heated and ventilated front seats', 'Variable damping'])],
   },
   {
     id: 11, slug: 'yuan-up', make: 'BYD', model: 'Yuan UP (Atto 2)', type: 'SUV', seats: 5,
     drive: 'Front-wheel drive', dimensions: '4,310 × 1,830 × 1,675 mm', wheelbase: '2,620 mm', tyres: '215/65 R16',
-    photos: [photo('overhead', 'Exterior · Overhead view in parking-assistance illustration'), photo('parking', 'Details · Parking-assistance illustration')],
+    photos: [photo('overhead', 'Exterior · Elevated front three-quarter view'), photo('parking', 'Exterior · Parked beside another vehicle')],
     trims: [
       trim('401 km Leading (Smart Driving)', 2025, 401, 45.12, 130, 290, 1540, '65 kW · about 30 minutes (30–80%)',
         ['12.8-inch rotating touchscreen', '8.8-inch instrument display', '16-inch alloy wheels']),
