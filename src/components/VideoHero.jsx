@@ -2,12 +2,17 @@ import { useRef, useState, useEffect } from 'react';
 import SpecularButton from './SpecularButton';
 import '../styles/videoHero.css';
 
-const VIDEO_SRC = 'https://res.cloudinary.com/justkoby/video/upload/w_1280,c_limit,q_auto/v1795379435/Video_Project_11_1_ejlu5h.mp4';
+const DESKTOP_VIDEO = 'https://res.cloudinary.com/justkoby/video/upload/v1796935446/Video_Project_14_i1gw2m.mp4';
+const MOBILE_VIDEO = 'https://res.cloudinary.com/justkoby/video/upload/v1796935113/Video_Project_13_jjrqeg.mp4';
+const DESKTOP_MQ = '(min-width: 769px)';
 const POSTER_SRC = '/assets/featured-ev/cars/atto-3/full.webp';
+
+const videoForViewport = () => (matchMedia(DESKTOP_MQ).matches ? DESKTOP_VIDEO : MOBILE_VIDEO);
 
 export default function VideoHero({ onEnquire }) {
   const videoRef = useRef(null);
   const [playVideo, setPlayVideo] = useState(false);
+  const [videoSrc, setVideoSrc] = useState(videoForViewport);
 
   useEffect(() => {
     const connection = navigator.connection;
@@ -18,10 +23,18 @@ export default function VideoHero({ onEnquire }) {
   }, []);
 
   useEffect(() => {
+    const media = matchMedia(DESKTOP_MQ);
+    const choose = () => setVideoSrc(media.matches ? DESKTOP_VIDEO : MOBILE_VIDEO);
+    choose();
+    media.addEventListener('change', choose);
+    return () => media.removeEventListener('change', choose);
+  }, []);
+
+  useEffect(() => {
     const video = videoRef.current;
     if (!video || !playVideo) return;
     video.play().catch(() => {});
-  }, [playVideo]);
+  }, [playVideo, videoSrc]);
 
   const handleScrollToInventory = () => {
     const target = document.getElementById('inventory');
@@ -46,7 +59,7 @@ export default function VideoHero({ onEnquire }) {
           <video
             ref={videoRef}
             className="video-hero__video"
-            src={VIDEO_SRC}
+            src={videoSrc}
             poster={POSTER_SRC}
             autoPlay
             loop
