@@ -4,7 +4,7 @@ import { publicVehicles } from '../data/vehicles';
 import '../styles/governmentPaymentEstimator.css';
 
 const PRESET_VEHICLES = [
-  ...publicVehicles.map((v) => ({
+  ...publicVehicles.filter((v) => Number.isFinite(v.price)).map((v) => ({
     id: String(v.id),
     name: `${v.make} ${v.model}`,
     price: v.price,

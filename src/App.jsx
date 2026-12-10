@@ -5,6 +5,7 @@ import HowItWorks from './components/HowItWorks';
 import WhatsAppButton from './components/WhatsAppButton';
 import BackToTop from './components/BackToTop';
 import Inventory from './components/Inventory';
+import VehicleDetail from './components/VehicleDetail';
 import EnquiryDialog from './components/EnquiryDialog';
 import ElectricGhana from './components/ElectricGhana';
 import Categories from './components/Categories';
@@ -17,11 +18,20 @@ import { interpretVehicleQuery, matchesVehicleQuery } from './lib/vehicleSearch'
 import { activeBrand } from './data/brands';
 import { business } from './data/business';
 
+const openVehicle = (vehicle) => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('vehicle', vehicle.slug);
+  url.hash = '';
+  window.location.assign(url);
+};
+
 const emptyFilters = { make: '', model: '', budget: '', availability: '' };
 const scrollToInventory = () =>
   document.getElementById('inventory')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 
 export default function App() {
+  const slug = new URLSearchParams(window.location.search).get('vehicle');
+  const selectedVehicle = publicVehicles.find((vehicle) => vehicle.slug === slug);
   const [filters, setFilters] = useState(emptyFilters);
   const [bodyType, setBodyType] = useState('All');
   const [savedOnly, setSavedOnly] = useState(false);
@@ -70,7 +80,7 @@ export default function App() {
       (!savedOnly || saved.includes(v.id)) &&
       (!filters.make || v.make === filters.make) &&
       (!filters.model || v.model === filters.model) &&
-      (!filters.budget || v.price < Number(filters.budget)) &&
+      (!filters.budget || (Number.isFinite(v.price) && v.price < Number(filters.budget))) &&
       (!filters.availability || v.status === filters.availability));
     if (sort === 'low') result.sort((a, b) => a.price - b.price);
     if (sort === 'high') result.sort((a, b) => b.price - a.price);
@@ -92,18 +102,25 @@ export default function App() {
   }
   const enquire = (service) => setView({ kind: 'enquiry', service });
 
+  if (selectedVehicle) {
+    return <>
+      <VehicleDetail vehicle={selectedVehicle} onQuote={(vehicle, trim) => setView({ kind: 'enquiry', vehicle, trim })} />
+      <EnquiryDialog view={view} onClose={() => setView(null)} />
+    </>;
+  }
+
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <Header savedCount={saved.length} savedOnly={savedOnly} onSaved={() => { setSavedOnly(true); scrollToInventory(); }} onContact={() => enquire('General enquiries')} />
       <main id="main">
         {/* 1. Cinematic hero video with SpecularButton CTA */}
-        <Hero onEnquire={enquire} onDetail={(vehicle) => setView({ kind: 'vehicle', vehicle })} />
+        <Hero onEnquire={enquire} onDetail={openVehicle} />
 
         {/* 2. Interactive EV showcase rail */}
         <FeaturedEVShowcase
           onEnquire={enquire}
-          onDetail={(vehicle) => setView({ kind: 'vehicle', vehicle })}
+          onDetail={openVehicle}
           onEstimate={() => {
             const el = document.getElementById('running-costs');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -127,7 +144,7 @@ export default function App() {
           toggleSaved={toggleSaved}
           sort={sort}
           setSort={setSort}
-          onDetail={(vehicle) => setView({ kind: 'vehicle', vehicle })}
+          onDetail={openVehicle}
           onReset={reset}
         />
 
@@ -194,7 +211,7 @@ export default function App() {
           </div>
 
           <div className="footer-bottom">
-            <p className="footer-legal">© {new Date().getFullYear()} {business.name}. All rights reserved. Pricing and specifications illustrative.</p>
+            <p className="footer-legal">© {new Date().getFullYear()} {business.name}. All rights reserved. Pricing and vehicle specifications are confirmed on enquiry.</p>
           </div>
         </div>
       </footer>

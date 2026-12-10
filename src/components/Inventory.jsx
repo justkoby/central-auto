@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { money, vehicleImage, collectionFilters } from '../data/vehicles';
+import { money, vehicleImage, collectionFilters, publicVehicles } from '../data/vehicles';
 import CarFinder from './CarFinder';
 
 function VehiclePicture({ vehicle, className }) {
@@ -10,6 +10,8 @@ function VehiclePicture({ vehicle, className }) {
   }
   return <img className={className} src={vehicleImage(vehicle, 1200)} alt={`Illustrative ${vehicle.make} ${vehicle.model}`} width="1200" height="750" loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
+
+const hasPrices = publicVehicles.some((vehicle) => Number.isFinite(vehicle.price));
 
 const contextCopy = {
   'Ride-hailing': 'Considering a car for Bolt or Uber? Explore these options, then check current platform, city and vehicle requirements before choosing. No listing here guarantees platform eligibility.',
@@ -24,7 +26,7 @@ export default function Inventory({ filters, setFilters, onFilterSearch, searchS
     <section className="section inventory" id="inventory" aria-labelledby="inventory-title">
       <div className="section-head" data-reveal>
         <h2 id="inventory-title">Browse the collection.</h2>
-        <p>Curated battery-electric vehicles available to order or enquire in Ghana.</p>
+        <p>Explore battery-electric models and ask us about sourcing them for Ghana.</p>
       </div>
 
       <CarFinder filters={filters} setFilters={setFilters} onSearch={onFilterSearch} />
@@ -69,8 +71,7 @@ export default function Inventory({ filters, setFilters, onFilterSearch, searchS
           <label>Sort
             <select value={sort} onChange={(e) => setSort(e.target.value)}>
               <option value="featured">Featured</option>
-              <option value="low">Price: low to high</option>
-              <option value="high">Price: high to low</option>
+              {hasPrices && <><option value="low">Price: low to high</option><option value="high">Price: high to low</option></>}
               <option value="year">Newest year</option>
             </select>
           </label>
@@ -90,15 +91,14 @@ export default function Inventory({ filters, setFilters, onFilterSearch, searchS
               </p>
               <h3>{active.make} {active.model}</h3>
               <div className="preview-specs-chips">
-                <span className="spec-chip">{active.year}</span>
+                <span className="spec-chip">{active.years?.join(' / ') ?? active.year}</span>
                 <span className="spec-chip">{active.type}</span>
                 {active.range && <span className="spec-chip spec-chip--highlight">{active.range}</span>}
                 {active.battery && <span className="spec-chip">{active.battery}</span>}
-                <span className="spec-chip">{active.km}</span>
               </div>
               <div className="preview-price-wrap">
                 <p className="preview-price">{money(active.price)}</p>
-                <span className="preview-price-tag">Indicative Ghana Price</span>
+                {Number.isFinite(active.price) && <span className="preview-price-tag">Indicative Ghana Price</span>}
               </div>
               <div className="actions">
                 <button className="button button-solid" onClick={() => onDetail(active)}>View details</button>
@@ -168,7 +168,7 @@ export default function Inventory({ filters, setFilters, onFilterSearch, searchS
         </div>
       )}
       <div className="inventory-foot">
-        <span>Concept inventory. Prices and imagery are illustrative.</span>
+        <span>Supplier imagery. Ask about Ghana pricing and availability.</span>
         <a className="text-link" href="#source">Can’t find your car? We’ll source it</a>
       </div>
     </section>

@@ -1,11 +1,24 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { featuredVehicles } from '../data/featuredEvData';
-import { vehicles } from '../data/vehicles';
+import { featuredVehicles as showcaseVehicles } from '../data/featuredEvData';
+import { publicVehicles } from '../data/vehicles';
 import '../styles/featuredEVShowcase.css';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const featuredVehicles = showcaseVehicles.flatMap((car) => {
+  const vehicle = publicVehicles.find((item) => item.id === car.inventoryId);
+  if (!vehicle) return [];
+  return [{
+    ...car, vehicle, priceText: 'Price on request', priceNote: 'Ask for a Ghana quote.',
+    specs: [
+      { label: 'Range', value: vehicle.range.replace(' km CLTC', ''), unit: 'km CLTC' },
+      { label: 'Battery', value: vehicle.battery.replace(' kWh', ''), unit: 'kWh' },
+      { label: 'Seats', value: vehicle.seats, unit: '' },
+    ],
+  }];
+});
 
 export default function FeaturedEVShowcase({ onEnquire, onDetail, onEstimate }) {
   const sectionRef = useRef(null);
@@ -31,12 +44,9 @@ export default function FeaturedEVShowcase({ onEnquire, onDetail, onEstimate }) 
 
   // CTA 1: Explore Vehicle
   const handleExplore = useCallback((car) => {
-    if (car.inventoryId) {
-      const match = vehicles.find((v) => v.id === car.inventoryId);
-      if (match && onDetail) {
-        onDetail(match);
-        return;
-      }
+    if (onDetail) {
+      onDetail(car.vehicle);
+      return;
     }
     if (onEnquire) {
       onEnquire(`${car.name} (${car.category})`);
@@ -357,7 +367,7 @@ export default function FeaturedEVShowcase({ onEnquire, onDetail, onEstimate }) 
 
           <div className="rivian-specs-pricing-row">
             <div className="rivian-price-col">
-              <span className="rivian-price-label">Starting Price</span>
+              <span className="rivian-price-label">Ghana pricing</span>
               <span className="rivian-price-val">{activeCar.priceText}</span>
               <span className="rivian-price-note">{activeCar.priceNote}</span>
             </div>

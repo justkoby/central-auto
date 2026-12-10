@@ -1708,3 +1708,7 @@ textarea { resize: vertical; }
 @media (max-width: 400px) {
   .finder { grid-template-columns: 1fr; }
 }
+
+@media (min-width: 900px) {
+  .finder.finder--quote-only { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+}

@@ -1,8 +1,8 @@
 // Local, deterministic query interpretation. No API calls or external model dependency.
 const aliases = {
-    make: { Dongfeng: ['dongfeng'], BYD: ['byd'], XPeng: ['xpeng'], Volkswagen: ['volkswagen', 'vw'], 'Mercedes-Benz': ['mercedes benz', 'mercedes', 'benz'], BMW: ['bmw'], Toyota: ['toyota'] },
-    model: { 'Nammi': ['nammi', 'nammi 01'], 'Atto 2': ['atto 2', 'atto2', 'yuan up', 'yuanup'], 'Atto 3': ['atto 3', 'atto3'], 'Sealion': ['sealion', 'sealion 7'], 'Dolphin': ['dolphin'], 'ID.6': ['id.6', 'id6', 'id 6'], 'G9': ['g9', 'xpeng g9'] },
-    type: { SUV: ['suv', 'sport utility', 'family suv', 'crossover'], Hatchback: ['hatchback', 'hatch back', 'city car'] },
+    make: { Changan: ['changan', 'qiyuan'], Dongfeng: ['dongfeng'], BYD: ['byd'], XPeng: ['xpeng'], Volkswagen: ['volkswagen', 'vw'], 'Mercedes-Benz': ['mercedes benz', 'mercedes', 'benz'], BMW: ['bmw'], Toyota: ['toyota'] },
+    model: { 'Nammi': ['nammi', 'nammi 01'], 'Atto 2': ['atto 2', 'atto2', 'yuan up', 'yuanup'], 'Atto 3': ['atto 3', 'atto3', 'yuan plus'], 'Sealion 05': ['sealion 05'], 'Sealion 06': ['sealion 06'], 'Sealion 7': ['sealion 7'], 'Sealion': ['sealion'], 'Seagull': ['seagull'], 'Qin L': ['qin l'], 'Qiyuan Q06': ['q06', 'qiyuan q06'], 'Dolphin': ['dolphin'], 'ID.6': ['id.6', 'id6', 'id 6'], 'G9': ['g9', 'xpeng g9'] },
+    type: { Sedan: ['sedan', 'saloon'], SUV: ['suv', 'sport utility', 'family suv', 'crossover'], Hatchback: ['hatchback', 'hatch back', 'city car'] },
     fuel: { Electric: ['electric', 'ev'] },
     transmission: { Automatic: ['automatic', 'auto'], Manual: ['manual'] }
 };
@@ -45,5 +45,5 @@ export function interpretVehicleQuery(raw) {
 }
 export function matchesVehicleQuery(v, query) {
     if (!query?.raw) return true; if (!query.meaningful) return false; const f = query.filters;
-    return (!f.make || v.make === f.make) && (!f.model || normalize(v.model).includes(normalize(f.model))) && (!f.type || v.type === f.type) && (!f.fuel || v.fuel === f.fuel) && (!f.transmission || (v.transmission || 'Automatic') === f.transmission) && (!f.status || v.status === f.status) && (!f.collection || v.collections.includes(f.collection)) && (f.maxPrice === undefined || v.price <= f.maxPrice) && (f.minPrice === undefined || v.price >= f.minPrice) && (!f.minYear || v.year >= f.minYear) && (!f.maxYear || v.year <= f.maxYear) && (!f.year || (f.yearMode === 'min' ? v.year >= f.year : f.yearMode === 'max' ? v.year <= f.year : v.year === f.year));
+    return (!f.make || v.make === f.make) && (!f.model || normalize(v.model).includes(normalize(f.model))) && (!f.type || v.type === f.type) && (!f.fuel || v.fuel === f.fuel) && (!f.transmission || (v.transmission || 'Automatic') === f.transmission) && (!f.status || v.status === f.status) && (!f.collection || v.collections.includes(f.collection)) && (f.maxPrice === undefined || (Number.isFinite(v.price) && v.price <= f.maxPrice)) && (f.minPrice === undefined || (Number.isFinite(v.price) && v.price >= f.minPrice)) && (v.years ?? [v.year]).some((year) => (!f.minYear || year >= f.minYear) && (!f.maxYear || year <= f.maxYear) && (!f.year || (f.yearMode === 'min' ? year >= f.year : f.yearMode === 'max' ? year <= f.year : year === f.year)));
 }
