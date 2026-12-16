@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Hero from './components/Hero';
+import BrandRail from './components/BrandRail';
 import Header from './components/Header';
 import HowItWorks from './components/HowItWorks';
 import WhatsAppButton from './components/WhatsAppButton';
@@ -9,7 +10,6 @@ import VehicleDetail from './components/VehicleDetail';
 import EnquiryDialog from './components/EnquiryDialog';
 import ElectricGhana from './components/ElectricGhana';
 import Categories from './components/Categories';
-import FeaturedEVShowcase from './components/FeaturedEVShowcase';
 import RunningCostComparison from './components/RunningCostComparison';
 import GovernmentPaymentEstimator from './components/GovernmentPaymentEstimator';
 import SiteFooter from './components/SiteFooter';
@@ -200,18 +200,9 @@ export default function App() {
       <main id="main">
         {/* 1. Cinematic hero video with SpecularButton CTA */}
         <Hero onEnquire={enquire} onDetail={openDetail} />
+        <BrandRail vehicles={publicVehicles} onDetail={openDetail} />
 
-        {/* 2. Interactive EV showcase rail */}
-        <FeaturedEVShowcase
-          onEnquire={enquire}
-          onDetail={openDetail}
-          onEstimate={() => {
-            const el = document.getElementById('running-costs');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }}
-        />
-
-        {/* 3. Browse the Collection */}
+        {/* Browse the Collection */}
         <Inventory
           filters={filters}
           setFilters={setFilters}

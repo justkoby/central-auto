@@ -2,7 +2,6 @@ import { activeBrand } from '../data/brands';
 import { business } from '../data/business';
 
 const explore = [
-  ['featured-ev', 'Featured EVs'],
   ['inventory', 'Browse Collection'],
   ['how-it-works', 'How It Works'],
   ['running-costs', 'Running Costs'],

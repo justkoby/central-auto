@@ -265,6 +265,8 @@
 .vd-studio-stage img { width: min(1180px, 92%); max-height: min(48vh, 460px); object-fit: contain; }
 .vd-studio-stage.is-dimensions { min-height: 0; padding: 64px 0 28px; background: #fff; }
 .vd-studio-stage.is-dimensions img { width: 100%; max-width: none; max-height: none; }
+.vd-studio-stage.is-bleed { min-height: 0; display: block; padding: 0; }
+.vd-studio-stage.is-bleed img { width: 100%; max-width: none; max-height: none; height: auto; object-fit: cover; display: block; }
 .vd-studio-modes {
   position: absolute;
   top: 18px;
@@ -487,6 +489,8 @@
   .vd-studio-stage.is-dimensions { min-height: 0; padding: 56px 0 16px; }
   .vd-studio-stage.is-dimensions img { width: 100%; max-width: none; max-height: none; }
   .vd-studio-stage img { width: 94%; max-height: 280px; }
+  .vd-studio-stage.is-bleed { min-height: 0; padding: 0; }
+  .vd-studio-stage.is-bleed img { width: 100%; max-width: none; max-height: none; height: auto; }
   .vd-studio-modes { top: 10px; right: 10px; }
   .vd-studio-modes button, .vd-studio-bar [aria-label="View"] button { padding-inline: 10px; font-size: 0.78rem; }
   .vd-reel h2 { width: calc(100% - 32px); }

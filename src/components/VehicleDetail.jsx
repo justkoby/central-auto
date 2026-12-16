@@ -8,7 +8,7 @@ function Specs({ items }) {
   </dl>;
 }
 
-function ExteriorStudio({ colors, dimensions, start }) {
+function ExteriorStudio({ colors, dimensions, start, bleed }) {
   const hasSide = colors.some((item) => item.side);
   const [colorIndex, setColorIndex] = useState(start ?? colors.length - 1);
   const [view, setView] = useState(hasSide ? 'side' : 'front');
@@ -17,7 +17,7 @@ function ExteriorStudio({ colors, dimensions, start }) {
   const gallery = mode === 'gallery' || !dimensions;
   const angle = hasSide && view === 'side' ? 'side' : 'front';
   return <section className="vd-studio" aria-label="Exterior">
-    <div className={`vd-studio-stage${gallery ? '' : ' is-dimensions'}`}>
+    <div className={`vd-studio-stage${gallery ? '' : ' is-dimensions'}${bleed && gallery ? ' is-bleed' : ''}`}>
       {dimensions && <div className="vd-studio-modes" role="tablist" aria-label="Exterior display">
         <button type="button" role="tab" aria-selected={!gallery} className={gallery ? '' : 'is-active'} onClick={() => setMode('dimensions')}>Dimensions</button>
         <button type="button" role="tab" aria-selected={gallery} className={gallery ? 'is-active' : ''} onClick={() => setMode('gallery')}>Gallery</button>
@@ -62,7 +62,7 @@ function Chapters({ chapters }) {
       </section>;
     }
     if (chapter.type === 'studio') {
-      return <ExteriorStudio key="studio" colors={chapter.colors} dimensions={chapter.dimensions} start={chapter.start} />;
+      return <ExteriorStudio key="studio" colors={chapter.colors} dimensions={chapter.dimensions} start={chapter.start} bleed={chapter.bleed} />;
     }
     if (chapter.type === 'split') {
       return <section className="vd-split" key={chapter.title}>
@@ -273,7 +273,7 @@ export default function VehicleDetail({ vehicle, onQuote }) {
           <summary>Battery and charging</summary>
           <Specs items={[
             trim.battery != null && ['Battery capacity', `${trim.battery} kWh`],
-            ['Battery chemistry', 'Lithium iron phosphate (LFP)'],
+            ['Battery chemistry', trim.chemistry || 'Lithium iron phosphate (LFP)'],
             trim.range != null && ['Rated electric range', `${trim.range} km (${vehicle.rangeCycle || 'CLTC'})`],
             ['DC fast charging', trim.charging ?? 'Ask about charging for this trim'],
             vehicle.screen != null && ['Centre screen', `${vehicle.screen} inch${vehicle.make === 'BYD' ? ', rotating' : ''}`],
