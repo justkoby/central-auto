@@ -222,7 +222,7 @@ export default function VehicleDetail({ vehicle, onQuote }) {
       )}
       <section className={`vd-panel${vehicle.hero ? ' vd-panel-film' : ''}`}>
         <dl className="vd-stats">
-          {trim.range != null && <div><dt>{fuel === 'Plug-in hybrid' ? 'Electric range' : `${vehicle.rangeCycle || 'CLTC'} range`}</dt><dd>{trim.range}<span> km</span></dd></div>}
+          {trim.range != null && <div><dt>{fuel === 'Plug-in hybrid' ? 'Electric range' : `${trim.rangeCycle || vehicle.rangeCycle || 'CLTC'} range`}</dt><dd>{trim.range}<span> km</span></dd></div>}
           {trim.battery != null && <div><dt>Battery</dt><dd>{trim.battery}<span> kWh</span></dd></div>}
           {trim.chargeMinutes != null && <div><dt>Fast charge</dt><dd>{trim.chargeMinutes}<span> min</span></dd></div>}
           {trim.power != null && <div><dt>{fuel === 'Petrol' ? 'Power' : 'Motor'}</dt><dd>{trim.power}<span> kW</span></dd></div>}
@@ -273,15 +273,15 @@ export default function VehicleDetail({ vehicle, onQuote }) {
           <summary>Battery and charging</summary>
           <Specs items={[
             trim.battery != null && ['Battery capacity', `${trim.battery} kWh`],
-            ['Battery chemistry', trim.chemistry || 'Lithium iron phosphate (LFP)'],
-            trim.range != null && ['Rated electric range', `${trim.range} km (${vehicle.rangeCycle || 'CLTC'})`],
+            trim.chemistry !== null && ['Battery chemistry', trim.chemistry || 'Lithium iron phosphate (LFP)'],
+            trim.range != null && ['Rated electric range', `${trim.range} km (${trim.rangeCycle || vehicle.rangeCycle || 'CLTC'})`],
             ['DC fast charging', trim.charging ?? 'Ask about charging for this trim'],
             vehicle.screen != null && ['Centre screen', `${vehicle.screen} inch${vehicle.make === 'BYD' ? ', rotating' : ''}`],
-            vehicle.acCharging && ['AC charging', vehicle.acCharging],
-            vehicle.v2l && ['Vehicle-to-load', vehicle.v2l],
+            (trim.acCharging || vehicle.acCharging) && ['AC charging', trim.acCharging || vehicle.acCharging],
+            (trim.v2l || vehicle.v2l) && ['Vehicle-to-load', trim.v2l || vehicle.v2l],
             vehicle.boot && ['Boot', vehicle.boot],
           ].filter(Boolean)} />
-          <p>{vehicle.rangeCycle || 'CLTC'} is a laboratory test cycle. Driving conditions and air conditioning affect real-world range.</p>
+          <p>{trim.rangeCycle || vehicle.rangeCycle || 'CLTC'} is a laboratory test cycle. Driving conditions and air conditioning affect real-world range.</p>
         </details>}
         {trim.chargeSpecs && <details>
           <summary>Battery and charging</summary>
@@ -302,8 +302,12 @@ export default function VehicleDetail({ vehicle, onQuote }) {
           <Specs items={[
             ['Length × width × height', vehicle.dimensions], ['Wheelbase', vehicle.wheelbase],
             vehicle.tyres && ['Tyres', vehicle.tyres],
-            vehicle.clearance && ['Ground clearance', vehicle.clearance],
+            (trim.clearance || vehicle.clearance) && ['Ground clearance', trim.clearance || vehicle.clearance],
+            trim.wading && ['Wading depth', trim.wading],
+            (trim.bed || vehicle.bed) && ['Bed', trim.bed || vehicle.bed],
             vehicle.boot && vehicle.fuel && vehicle.fuel !== 'Electric' && ['Boot', vehicle.boot],
+            trim.payload && ['Payload', trim.payload],
+            trim.towing && ['Braked towing', trim.towing],
             trim.weight != null && ['Kerb weight', `${trim.weight.toLocaleString('en-GH')} kg`],
             vehicle.seats != null && ['Seats', vehicle.seats],
           ].filter(Boolean)} />
