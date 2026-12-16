@@ -15,7 +15,7 @@ import GovernmentPaymentEstimator from './components/GovernmentPaymentEstimator'
 import SiteFooter from './components/SiteFooter';
 import useReveal from './components/useReveal';
 import { vehicles, publicVehicles, matchesCollection } from './data/vehicles';
-import { interpretVehicleQuery, matchesVehicleQuery } from './lib/vehicleSearch';
+import { interpretVehicleQuery, matchesVehicleQuery, vehicleSearchText } from './lib/vehicleSearch';
 import { activeBrand } from './data/brands';
 
 const openVehicle = (vehicle) => {
@@ -97,7 +97,7 @@ export default function App() {
     const result = sourceList.filter((v) =>
       matchesVehicleQuery(v, searchSummary) &&
       matchesCollection(v, bodyType) &&
-      (!catalogueNeedle || `${v.make} ${v.model}`.toLowerCase().includes(catalogueNeedle)) &&
+      (!catalogueNeedle || vehicleSearchText(v).includes(catalogueNeedle)) &&
       (!savedOnly || saved.includes(v.id)) &&
       (!filters.make || v.make === filters.make) &&
       (!filters.model || v.model === filters.model) &&

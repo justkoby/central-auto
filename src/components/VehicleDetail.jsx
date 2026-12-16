@@ -22,7 +22,7 @@ function ExteriorStudio({ colors, dimensions, start }) {
         <button type="button" role="tab" aria-selected={!gallery} className={gallery ? '' : 'is-active'} onClick={() => setMode('dimensions')}>Dimensions</button>
         <button type="button" role="tab" aria-selected={gallery} className={gallery ? 'is-active' : ''} onClick={() => setMode('gallery')}>Gallery</button>
       </div>}
-      <img src={gallery ? color[angle] : dimensions} alt={gallery ? `${color.name}, ${angle} view` : 'Vehicle dimensions'} />
+      <img src={gallery ? color[angle] : dimensions} alt={gallery ? (hasSide ? `${color.name}, ${angle} view` : color.name) : 'Vehicle dimensions'} />
       {gallery && <div className="vd-studio-bar">
         <div role="radiogroup" aria-label="Colour">
           {colors.map((item, index) => <button
@@ -182,6 +182,7 @@ function Gallery({ photos, note }) {
 export default function VehicleDetail({ vehicle, onQuote }) {
   const [trimIndex, setTrimIndex] = useState(0);
   const trim = vehicle.trims[trimIndex];
+  const fuel = trim.fuel || vehicle.fuel || 'Electric';
   const name = `${vehicle.make} ${vehicle.model}`;
   useEffect(() => {
     const previous = document.title;
@@ -221,10 +222,10 @@ export default function VehicleDetail({ vehicle, onQuote }) {
       )}
       <section className={`vd-panel${vehicle.hero ? ' vd-panel-film' : ''}`}>
         <dl className="vd-stats">
-          <div><dt>{vehicle.rangeCycle || 'CLTC'} range</dt><dd>{trim.range}<span> km</span></dd></div>
+          {trim.range != null && <div><dt>{fuel === 'Plug-in hybrid' ? 'Electric range' : `${vehicle.rangeCycle || 'CLTC'} range`}</dt><dd>{trim.range}<span> km</span></dd></div>}
           {trim.battery != null && <div><dt>Battery</dt><dd>{trim.battery}<span> kWh</span></dd></div>}
           {trim.chargeMinutes != null && <div><dt>Fast charge</dt><dd>{trim.chargeMinutes}<span> min</span></dd></div>}
-          {trim.power != null && <div><dt>Motor</dt><dd>{trim.power}<span> kW</span></dd></div>}
+          {trim.power != null && <div><dt>{fuel === 'Petrol' ? 'Power' : 'Motor'}</dt><dd>{trim.power}<span> kW</span></dd></div>}
           {vehicle.screen != null && <div><dt>Screen</dt><dd>{vehicle.screen}<span> in</span></dd></div>}
           {vehicle.seats != null && <div><dt>Seats</dt><dd>{vehicle.seats}</dd></div>}
         </dl>
@@ -239,7 +240,7 @@ export default function VehicleDetail({ vehicle, onQuote }) {
                 className={index === trimIndex ? 'is-active' : ''}
                 onClick={() => setTrimIndex(index)}
               >
-                {item.year} · {item.name}
+                {item.year ? `${item.year} · ${item.name}` : item.name}
               </button>
             ))}
           </div>
@@ -258,32 +259,53 @@ export default function VehicleDetail({ vehicle, onQuote }) {
       </section>}
       <section className="vehicle-detail-more" aria-labelledby="vehicle-spec-title">
         <h2 id="vehicle-spec-title">Specifications</h2>
-        <details>
+        {trim.specs ? <details>
+          <summary>{fuel === 'Petrol' ? 'Engine' : 'Powertrain'}</summary>
+          <Specs items={trim.specs} />
+        </details> : vehicle.fuel === 'Petrol' ? <details>
+          <summary>Engine</summary>
+          <Specs items={[
+            ['Fuel', 'Petrol'],
+            vehicle.engine && ['Engine', vehicle.engine],
+            trim.power != null && ['Power', trim.horsepower ? `${trim.power} kW (${trim.horsepower} HP)` : `${trim.power} kW`],
+          ].filter(Boolean)} />
+        </details> : <details>
           <summary>Battery and charging</summary>
           <Specs items={[
             trim.battery != null && ['Battery capacity', `${trim.battery} kWh`],
             ['Battery chemistry', 'Lithium iron phosphate (LFP)'],
-            ['Rated electric range', `${trim.range} km (${vehicle.rangeCycle || 'CLTC'})`],
+            trim.range != null && ['Rated electric range', `${trim.range} km (${vehicle.rangeCycle || 'CLTC'})`],
             ['DC fast charging', trim.charging ?? 'Ask about charging for this trim'],
-            vehicle.screen != null && ['Centre screen', `${vehicle.screen} inch, rotating`],
+            vehicle.screen != null && ['Centre screen', `${vehicle.screen} inch${vehicle.make === 'BYD' ? ', rotating' : ''}`],
+            vehicle.acCharging && ['AC charging', vehicle.acCharging],
+            vehicle.v2l && ['Vehicle-to-load', vehicle.v2l],
             vehicle.boot && ['Boot', vehicle.boot],
           ].filter(Boolean)} />
           <p>{vehicle.rangeCycle || 'CLTC'} is a laboratory test cycle. Driving conditions and air conditioning affect real-world range.</p>
-        </details>
-        {trim.power != null && <details>
+        </details>}
+        {trim.chargeSpecs && <details>
+          <summary>Battery and charging</summary>
+          <Specs items={trim.chargeSpecs} />
+        </details>}
+        {trim.power != null && fuel === 'Electric' && <details>
           <summary>Motor and performance</summary>
           <Specs items={[
-            vehicle.drive && ['Drivetrain', vehicle.drive],
+            (trim.drive || vehicle.drive) && ['Drivetrain', trim.drive || vehicle.drive],
             ['Motor power', `${trim.power} kW`],
             trim.torque != null && ['Motor torque', `${trim.torque} Nm`],
+            trim.acceleration && ['0–100 km/h', trim.acceleration],
           ].filter(Boolean)} />
         </details>}
         {vehicle.dimensions && <details>
           <summary>Dimensions and seating</summary>
           <Specs items={[
-            ['Length × width × height', vehicle.dimensions], ['Wheelbase', vehicle.wheelbase], ['Tyres', vehicle.tyres],
-            ['Kerb weight', trim.weight != null ? `${trim.weight.toLocaleString('en-GH')} kg` : 'Ask Neon Auto'], ['Seats', vehicle.seats],
-          ]} />
+            ['Length × width × height', vehicle.dimensions], ['Wheelbase', vehicle.wheelbase],
+            vehicle.tyres && ['Tyres', vehicle.tyres],
+            vehicle.clearance && ['Ground clearance', vehicle.clearance],
+            vehicle.boot && vehicle.fuel && vehicle.fuel !== 'Electric' && ['Boot', vehicle.boot],
+            trim.weight != null && ['Kerb weight', `${trim.weight.toLocaleString('en-GH')} kg`],
+            vehicle.seats != null && ['Seats', vehicle.seats],
+          ].filter(Boolean)} />
         </details>}
         <p className="vehicle-detail-note">{vehicle.photoNote ? 'Specifications are from the supplier brochure.' : 'Images are illustrative vehicle renders. Specifications are from the supplier brochure.'} Confirm equipment, charge-port compatibility and warranty with Neon Auto for the vehicle supplied.</p>
       </section>

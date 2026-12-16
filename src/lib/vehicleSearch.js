@@ -1,7 +1,7 @@
 // Local, deterministic query interpretation. No API calls or external model dependency.
 const aliases = {
-    make: { Changan: ['changan', 'qiyuan'], Dongfeng: ['dongfeng'], BYD: ['byd'], XPeng: ['xpeng'], Volkswagen: ['volkswagen', 'vw'], 'Mercedes-Benz': ['mercedes benz', 'mercedes', 'benz'], BMW: ['bmw'], Toyota: ['toyota'] },
-    model: { 'Nammi': ['nammi', 'nammi 01'], 'Atto 2': ['atto 2', 'atto2'], 'Atto 3': ['atto 3', 'atto3'], 'Sealion 05': ['sealion 05'], 'Sealion 06': ['sealion 06'], 'Sealion 7': ['sealion 7'], 'Sealion': ['sealion'], 'Qin L': ['qin l'], 'Dolphin': ['dolphin'], 'ID.6': ['id.6', 'id6', 'id 6'], 'G9': ['g9', 'xpeng g9'] },
+    make: { Changan: ['changan', 'chagan', 'qiyuan', 'deepal'], Dongfeng: ['dongfeng'], BYD: ['byd'], XPeng: ['xpeng'], Volkswagen: ['volkswagen', 'vw'], 'Mercedes-Benz': ['mercedes benz', 'mercedes', 'benz'], BMW: ['bmw'], Toyota: ['toyota'] },
+    model: { 'Nammi': ['nammi', 'nammi 01'], 'Yuan Up': ['yuan up', 'yuanup', 'atto 2', 'atto2'], 'Yuan Plus/Atto 3': ['yuan plus', 'yuanplus', 'atto 3', 'atto3', 'atto 3 evo'], 'Sealion 05': ['sealion 05'], 'Sealion 06': ['sealion 06'], 'Sealion 7': ['sealion 7'], 'Sealion': ['sealion'], 'Qin L': ['qin l'], 'Deepal S07': ['deepal s07', 's07'], 'Deepal S05': ['deepal s05', 's05', 'so5'], 'UNI-K': ['uni-k', 'uni k', 'unik'], 'Dolphin': ['dolphin'], 'ID.6': ['id.6', 'id6', 'id 6'], 'G9': ['g9', 'xpeng g9'] },
     type: { Sedan: ['sedan', 'saloon'], SUV: ['suv', 'sport utility', 'family suv', 'crossover'], Hatchback: ['hatchback', 'hatch back', 'city car'] },
     fuel: { Electric: ['electric', 'ev'] },
     transmission: { Automatic: ['automatic', 'auto'], Manual: ['manual'] }
@@ -42,6 +42,11 @@ export function interpretVehicleQuery(raw) {
     if (/\b(not|except|excluding|avoid|without)\b/.test(text)) notes.push('Exclusions are not interpreted yet; please use the filters or ask the team.');
     if (has(text, 'small car') && !filters.type) { filters.type = 'Hatchback'; labels.push('Hatchback'); }
     const meaningful = Object.keys(filters).length > 0 && !/\b(not|except|excluding|avoid|without)\b/.test(text); return { raw: raw.trim(), filters, labels: [...new Set(labels)], notes: [...new Set(notes)], meaningful };
+}
+export function vehicleSearchText(vehicle) {
+    const model = normalize(vehicle.model);
+    const terms = Object.entries(aliases.model).filter(([key]) => model.includes(normalize(key))).flatMap(([, list]) => list);
+    return `${vehicle.make} ${vehicle.model} ${terms.join(' ')}`.toLowerCase();
 }
 export function matchesVehicleQuery(v, query) {
     if (!query?.raw) return true; if (!query.meaningful) return false; const f = query.filters;

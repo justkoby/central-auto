@@ -265,7 +265,7 @@ export default function FeaturedEVShowcase({ onEnquire, onDetail, onEstimate }) 
                 style={{ aspectRatio: activeCar.aspectRatio }}
               >
                 {/* Model Lettering directly behind vehicle */}
-                <div className="rivian-car-watermark" aria-hidden="true">
+                <div className={`rivian-car-watermark${activeCar.watermark.includes('/') ? ' is-dual' : ''}`} aria-hidden="true">
                   {activeCar.watermark}
                 </div>
 
@@ -313,7 +313,7 @@ export default function FeaturedEVShowcase({ onEnquire, onDetail, onEstimate }) 
                   className={`rivian-car-slot ${idx === activeIndex ? 'is-active' : ''}`}
                 >
                   <div className="rivian-car-stage" style={{ aspectRatio: car.aspectRatio }}>
-                    <div className="rivian-car-watermark" aria-hidden="true">
+                    <div className={`rivian-car-watermark${car.watermark.includes('/') ? ' is-dual' : ''}`} aria-hidden="true">
                       {car.watermark}
                     </div>
 

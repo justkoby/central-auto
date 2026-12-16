@@ -5,7 +5,7 @@ import '../styles/runningCostComparison.css';
 const VEHICLE_PRESETS = [
   {
     id: 'byd-atto-3',
-    name: 'BYD Atto 3 (Electric SUV)',
+    name: 'BYD Yuan Plus/Atto 3 (Electric SUV)',
     powertrain: 'Electric',
     efficiency: 15.5, // kWh / 100 km
     efficiencyUnit: 'kWh/100km',
@@ -247,7 +247,7 @@ export default function RunningCostComparison({ onEnquire }) {
                     onChange={(e) => setSelectedEvId(e.target.value)}
                     className="cost-mini-select"
                   >
-                    <option value="byd-atto-3">BYD Atto 3</option>
+                    <option value="byd-atto-3">BYD Yuan Plus/Atto 3</option>
                     <option value="byd-dolphin">BYD Dolphin</option>
                   </select>
                 </div>

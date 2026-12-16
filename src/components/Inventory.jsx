@@ -229,7 +229,7 @@ export default function Inventory({
                 <div className="cat-feature-body">
                   <VehicleName vehicle={active} />
                   <div className="preview-specs-chips">
-                    <span className="spec-chip">{active.years?.join(' / ') ?? active.year}</span>
+                    {Number.isFinite(active.year) && <span className="spec-chip">{active.years?.join(' / ') ?? active.year}</span>}
                     <span className="spec-chip">{active.type}</span>
                     {active.range && <span className="spec-chip spec-chip--highlight">{active.range}</span>}
                     {active.battery && <span className="spec-chip">{active.battery}</span>}

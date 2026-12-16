@@ -5,8 +5,8 @@ export const featuredVehicles = [
   {
     id: 'atto-3',
     slug: 'atto-3',
-    name: 'BYD Atto 3',
-    watermark: 'ATTO 3',
+    name: 'BYD Yuan Plus/Atto 3',
+    watermark: 'Yuan Plus/Atto 3',
     category: 'Electric SUV',
     headline: 'Made for the everyday adventure.',
     description: 'Dynamic electric crossover engineered with BYD’s ultra-safe Blade Battery, expressive athletic stance, and an elevated driving experience.',
