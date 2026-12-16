@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { business } from '../data/business';
+import { trackEnquiry } from '../lib/analytics';
 
 const icon = (
   <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
@@ -28,6 +29,7 @@ export default function WhatsAppButton({ onEnquire }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Chat with ${business.shortName} on WhatsApp`}
+          onClick={() => trackEnquiry({ source: 'button' })}
         >
           {icon}
         </a>

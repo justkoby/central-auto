@@ -17,6 +17,9 @@ import useReveal from './components/useReveal';
 import { vehicles, publicVehicles, matchesCollection } from './data/vehicles';
 import { interpretVehicleQuery, matchesVehicleQuery, vehicleSearchText } from './lib/vehicleSearch';
 import { activeBrand } from './data/brands';
+import { consentAllows, onConsentChange, readConsent } from './lib/consent';
+import { clearFunctionalMemory, rememberVehicle, startAnalytics, trackEnquiry, trackVehicle } from './lib/analytics';
+import CookieBanner from './components/CookieBanner';
 
 const openVehicle = (vehicle) => {
   const url = new URL(window.location.href);
@@ -27,9 +30,30 @@ const openVehicle = (vehicle) => {
 
 const emptyFilters = { make: '', model: '', budget: '', availability: '' };
 const catalogueKey = 'neon-auto-catalogue';
+const cataloguePrefsKey = 'neon-auto-catalogue-prefs';
 const catalogueScrollKey = 'neon-auto-catalogue-scroll';
+const readStoredSaved = () => {
+  try {
+    const listed = (raw) => {
+      const value = JSON.parse(raw ?? '[]');
+      return Array.isArray(value) ? value.filter((id) => vehicles.some((v) => v.id === id)) : [];
+    };
+    const primary = localStorage.getItem(activeBrand.storageKey);
+    const legacy = localStorage.getItem(activeBrand.legacyStorageKey);
+    const kept = listed(primary ?? legacy);
+    if (consentAllows('functional') && primary !== JSON.stringify(kept)) localStorage.setItem(activeBrand.storageKey, JSON.stringify(kept));
+    return kept;
+  } catch {
+    return [];
+  }
+};
 const readCatalogue = () => {
-  try { return JSON.parse(sessionStorage.getItem(catalogueKey) || '{}'); }
+  try {
+    const session = JSON.parse(sessionStorage.getItem(catalogueKey) || '{}');
+    if (session && Object.keys(session).length) return session;
+  } catch { /* fall through */ }
+  if (!consentAllows('functional')) return {};
+  try { return JSON.parse(localStorage.getItem(cataloguePrefsKey) || '{}'); }
   catch { return {}; }
 };
 const scrollToInventory = () =>
@@ -43,31 +67,42 @@ export default function App() {
   const [savedOnly, setSavedOnly] = useState(() => Boolean(readCatalogue().savedOnly));
   const [sort, setSort] = useState(() => readCatalogue().sort || 'featured');
   const [catalogueQuery, setCatalogueQuery] = useState(() => readCatalogue().catalogueQuery || '');
-  const [saved, setSaved] = useState(() => {
-    try {
-      const listed = (raw) => {
-        const value = JSON.parse(raw ?? '[]');
-        return Array.isArray(value) ? value.filter((id) => vehicles.some((v) => v.id === id)) : [];
-      };
-      const primary = localStorage.getItem(activeBrand.storageKey);
-      const legacy = localStorage.getItem(activeBrand.legacyStorageKey);
-      const kept = listed(primary ?? legacy);
-      if (primary !== JSON.stringify(kept)) localStorage.setItem(activeBrand.storageKey, JSON.stringify(kept));
-      if (legacy) {
-        const legacyKept = listed(legacy);
-        const legacyJson = JSON.stringify(legacyKept);
-        if (legacy !== legacyJson) localStorage.setItem(activeBrand.legacyStorageKey, legacyJson);
-      }
-      return kept;
-    } catch {
-      return [];
-    }
-  });
+  const [consent, setConsent] = useState(readConsent);
+  const [saved, setSaved] = useState(() => (consentAllows('functional') ? readStoredSaved() : []));
   const [activeQuery, setActiveQuery] = useState('');
   const [view, setView] = useState(null);
   const [toast, setToast] = useState('');
 
   useReveal();
+  useEffect(() => onConsentChange(setConsent), []);
+  useEffect(() => startAnalytics(), []);
+  useEffect(() => {
+    if (selectedVehicle) {
+      rememberVehicle(selectedVehicle);
+      trackVehicle(selectedVehicle);
+    }
+  }, [selectedVehicle, consent.analytics, consent.functional]);
+  useEffect(() => {
+    if (!consent.chosen || consent.functional) return;
+    try {
+      localStorage.removeItem(activeBrand.storageKey);
+      localStorage.removeItem(activeBrand.legacyStorageKey);
+      localStorage.removeItem(cataloguePrefsKey);
+    } catch {}
+    clearFunctionalMemory();
+  }, [consent.chosen, consent.functional]);
+  useEffect(() => {
+    if (!consent.functional) return;
+    setSaved((prev) => {
+      if (prev.length) return prev;
+      const stored = readStoredSaved();
+      return stored.length ? stored : prev;
+    });
+  }, [consent.functional]);
+  useEffect(() => {
+    if (!consent.functional) return;
+    try { localStorage.setItem(activeBrand.storageKey, JSON.stringify(saved)); } catch {}
+  }, [saved, consent.functional]);
   useEffect(() => {
     const onClick = (event) => {
       const link = event.target.closest('a[href^="#"]');
@@ -81,9 +116,6 @@ export default function App() {
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
   }, []);
-  useEffect(() => {
-    try { localStorage.setItem(activeBrand.storageKey, JSON.stringify(saved)); } catch {}
-  }, [saved]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(''), 2600);
@@ -110,9 +142,11 @@ export default function App() {
   }, [filters, bodyType, savedOnly, saved, sort, searchSummary, catalogueNeedle]);
   useEffect(() => {
     try {
-      sessionStorage.setItem(catalogueKey, JSON.stringify({ filters, bodyType, savedOnly, sort, catalogueQuery }));
+      const payload = JSON.stringify({ filters, bodyType, savedOnly, sort, catalogueQuery });
+      sessionStorage.setItem(catalogueKey, payload);
+      if (consent.functional) localStorage.setItem(cataloguePrefsKey, payload);
     } catch {}
-  }, [filters, bodyType, savedOnly, sort, catalogueQuery]);
+  }, [filters, bodyType, savedOnly, sort, catalogueQuery, consent.functional]);
   useEffect(() => {
     if (slug) return undefined;
     const stored = sessionStorage.getItem(catalogueScrollKey);
@@ -155,6 +189,7 @@ export default function App() {
       <VehicleDetail vehicle={selectedVehicle} onQuote={(vehicle, trim) => setView({ kind: 'enquiry', vehicle, trim })} />
       <SiteFooter home="./" onContact={() => enquire('General enquiries')} />
       <EnquiryDialog view={view} onClose={() => setView(null)} />
+      <CookieBanner />
     </>;
   }
 
@@ -230,6 +265,7 @@ export default function App() {
       <WhatsAppButton onEnquire={() => enquire('General enquiries')} />
       <BackToTop />
       <EnquiryDialog view={view} onClose={() => setView(null)} />
+      <CookieBanner />
       {toast && <div className="toast" role="status">{toast}</div>}
     </>
   );

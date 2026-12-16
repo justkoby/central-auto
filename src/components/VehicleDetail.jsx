@@ -294,6 +294,7 @@ export default function VehicleDetail({ vehicle, onQuote }) {
             ['Motor power', `${trim.power} kW`],
             trim.torque != null && ['Motor torque', `${trim.torque} Nm`],
             trim.acceleration && ['0–100 km/h', trim.acceleration],
+            trim.topSpeed && ['Top speed', trim.topSpeed],
           ].filter(Boolean)} />
         </details>}
         {vehicle.dimensions && <details>

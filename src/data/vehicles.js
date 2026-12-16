@@ -2,7 +2,7 @@ import { activeBrand } from './brands.js';
 import { brochureVehicles } from './brochureVehicles.js';
 
 const status = 'Enquire for Availability';
-const catalogueCutouts = new Set(['sealion-7', 'dolphin-surf', 'atto-2', 'atto-3-evo', 'seal', 'han', 'seal-u', 'tang', 'dolphin', 'deepal-s07', 'deepal-s05', 'uni-k']);
+const catalogueCutouts = new Set(['sealion-7', 'dolphin-surf', 'atto-2', 'atto-3-evo', 'seal', 'han', 'seal-u', 'tang', 'dolphin', 'deepal-s07', 'deepal-s05', 'nevo-q05', 'nevo-a07', 'nammi-box', 'uni-k']);
 const featuredLifestyle = {
   dolphin: '/assets/vehicles/dolphin/coast.webp',
   han: '/assets/vehicles/han/road.webp',
@@ -10,6 +10,9 @@ const featuredLifestyle = {
   tang: '/assets/vehicles/tang/still.webp',
   'deepal-s07': '/assets/vehicles/deepal-s07/canopy.webp',
   'deepal-s05': '/assets/vehicles/deepal-s05/court.webp',
+  'nevo-q05': '/assets/vehicles/nevo-q05/court.webp',
+  'nevo-a07': '/assets/vehicles/nevo-a07/road.webp',
+  'nammi-box': '/assets/vehicles/nammi-box/cafe.webp',
   'uni-k': '/assets/vehicles/uni-k/plain.webp',
   seal: '/assets/vehicles/seal/road.webp',
 };

@@ -45,6 +45,7 @@ export default function SiteFooter({ onContact, home = '' }) {
 
       <div className="footer-bottom">
         <p className="footer-legal">© {new Date().getFullYear()} {business.name}. All rights reserved. Pricing and vehicle specifications are confirmed on enquiry.</p>
+        <button className="footer-cookies" type="button" onClick={() => window.dispatchEvent(new Event('neon-cookie-settings'))}>Cookie settings</button>
       </div>
     </div>
   </footer>;
