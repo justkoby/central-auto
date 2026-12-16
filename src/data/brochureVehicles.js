@@ -511,11 +511,4 @@ export const brochureVehicles = [
     trims: [trim('545 km Cloud Chassis', 2025, 545, 56.64, 160, 330, 1800, '103 kW · about 24 minutes (30–80%)',
       ['Panoramic sunroof', 'Heated and ventilated front seats', 'Variable damping'])],
   },
-  {
-    id: 28, slug: 'qiyuan-q06', make: 'Changan', model: 'Qiyuan Q06', type: 'SUV', seats: 5,
-    drive: 'Rear-wheel drive', dimensions: '4,837 × 1,970 × 1,670 mm', wheelbase: '2,940 mm', tyres: '245/55 R19',
-    photos: [photo('front', 'Exterior · Front three-quarter view'), photo('cabin', 'Interior · Cabin and dashboard')],
-    trims: [trim('BEV 700 Zhixiang Edition', 2027, 700, 80.02, 245, 290, 2020, '9 minutes (30–80%)',
-      ['Fixed panoramic roof with sunshade', 'Powered tailgate', '360° camera with transparent chassis view'])],
-  },
 ];

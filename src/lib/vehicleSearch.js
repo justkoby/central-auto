@@ -1,7 +1,7 @@
 // Local, deterministic query interpretation. No API calls or external model dependency.
 const aliases = {
     make: { Changan: ['changan', 'qiyuan'], Dongfeng: ['dongfeng'], BYD: ['byd'], XPeng: ['xpeng'], Volkswagen: ['volkswagen', 'vw'], 'Mercedes-Benz': ['mercedes benz', 'mercedes', 'benz'], BMW: ['bmw'], Toyota: ['toyota'] },
-    model: { 'Nammi': ['nammi', 'nammi 01'], 'Atto 2': ['atto 2', 'atto2'], 'Atto 3': ['atto 3', 'atto3'], 'Sealion 05': ['sealion 05'], 'Sealion 06': ['sealion 06'], 'Sealion 7': ['sealion 7'], 'Sealion': ['sealion'], 'Qin L': ['qin l'], 'Qiyuan Q06': ['q06', 'qiyuan q06'], 'Dolphin': ['dolphin'], 'ID.6': ['id.6', 'id6', 'id 6'], 'G9': ['g9', 'xpeng g9'] },
+    model: { 'Nammi': ['nammi', 'nammi 01'], 'Atto 2': ['atto 2', 'atto2'], 'Atto 3': ['atto 3', 'atto3'], 'Sealion 05': ['sealion 05'], 'Sealion 06': ['sealion 06'], 'Sealion 7': ['sealion 7'], 'Sealion': ['sealion'], 'Qin L': ['qin l'], 'Dolphin': ['dolphin'], 'ID.6': ['id.6', 'id6', 'id 6'], 'G9': ['g9', 'xpeng g9'] },
     type: { Sedan: ['sedan', 'saloon'], SUV: ['suv', 'sport utility', 'family suv', 'crossover'], Hatchback: ['hatchback', 'hatch back', 'city car'] },
     fuel: { Electric: ['electric', 'ev'] },
     transmission: { Automatic: ['automatic', 'auto'], Manual: ['manual'] }
