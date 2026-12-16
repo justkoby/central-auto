@@ -2,16 +2,32 @@ import { activeBrand } from './brands.js';
 import { brochureVehicles } from './brochureVehicles.js';
 
 const status = 'Enquire for Availability';
+const catalogueCutouts = new Set(['sealion-7', 'dolphin-surf', 'atto-2', 'atto-3-evo', 'seal', 'han', 'seal-u', 'tang', 'dolphin']);
+const featuredLifestyle = {
+  dolphin: '/assets/vehicles/dolphin/coast.webp',
+  han: '/assets/vehicles/han/road.webp',
+  'seal-u': '/assets/vehicles/seal-u/coast.webp',
+  tang: '/assets/vehicles/tang/still.webp',
+  seal: '/assets/vehicles/seal/road.webp',
+};
+
 export const vehicles = brochureVehicles.map((vehicle) => {
   const ranges = [...new Set(vehicle.trims.map((trim) => trim.range))].sort((a, b) => a - b);
-  const batteries = [...new Set(vehicle.trims.map((trim) => trim.battery))].sort((a, b) => a - b);
+  const batteries = [...new Set(vehicle.trims.map((trim) => trim.battery).filter((value) => value != null))].sort((a, b) => a - b);
   const years = [...new Set(vehicle.trims.map((trim) => trim.year))].sort((a, b) => a - b);
   const photos = vehicle.photos.map((photo) => ({
     ...photo, src: `/assets/vehicle-gallery/${vehicle.slug}-${photo.angle}.webp?v=2`,
   }));
+  const galleryImage = photos[0].src;
+  const catalogueImage = vehicle.catalogueImage
+    || (catalogueCutouts.has(vehicle.slug) ? `/assets/vehicles/${vehicle.slug}/cutout.png` : galleryImage);
   return {
-    ...vehicle, photos, image: photos[0].src, year: years.at(-1), years,
-    range: `${ranges.join('–')} km CLTC`, battery: `${batteries.join('–')} kWh`,
+    ...vehicle, photos, image: galleryImage, year: years.at(-1), years,
+    catalogueImage,
+    featuredImage: vehicle.featuredImage || featuredLifestyle[vehicle.slug] || galleryImage,
+    galleryImages: vehicle.galleryImages || photos,
+    catalogueCutout: catalogueImage.endsWith('.png'),
+    range: `${ranges.join('–')} km ${vehicle.rangeCycle || 'CLTC'}`, battery: batteries.length ? `${batteries.join('–')} kWh` : '',
     fuel: 'Electric', transmission: 'Automatic', price: null, status, availabilityTier: status,
     visibility: 'public', brands: ['neon'], collections: [vehicle.type, status, 'Everyday'],
   };

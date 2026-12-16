@@ -7,16 +7,23 @@ import '../styles/featuredEVShowcase.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function showcaseSpecs(vehicle) {
+  const cycle = vehicle.rangeCycle || 'CLTC';
+  const trim = vehicle.trims[0];
+  const specs = [{ label: 'Range', value: vehicle.range.replace(` km ${cycle}`, ''), unit: `km ${cycle}` }];
+  if (vehicle.battery) specs.push({ label: 'Battery', value: vehicle.battery.replace(' kWh', ''), unit: 'kWh' });
+  else if (trim.chargeMinutes != null) specs.push({ label: 'Fast charge', value: trim.chargeMinutes, unit: 'min' });
+  if (vehicle.seats != null) specs.push({ label: 'Seats', value: vehicle.seats, unit: '' });
+  else if (trim.power != null) specs.push({ label: 'Motor', value: trim.power, unit: 'kW' });
+  return specs;
+}
+
 const featuredVehicles = showcaseVehicles.flatMap((car) => {
   const vehicle = publicVehicles.find((item) => item.id === car.inventoryId);
   if (!vehicle) return [];
   return [{
     ...car, vehicle, priceText: 'Price on request', priceNote: 'Ask for a Ghana quote.',
-    specs: [
-      { label: 'Range', value: vehicle.range.replace(' km CLTC', ''), unit: 'km CLTC' },
-      { label: 'Battery', value: vehicle.battery.replace(' kWh', ''), unit: 'kWh' },
-      { label: 'Seats', value: vehicle.seats, unit: '' },
-    ],
+    specs: showcaseSpecs(vehicle),
   }];
 });
 

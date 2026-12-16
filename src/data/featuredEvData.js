@@ -13,7 +13,7 @@ export const featuredVehicles = [
     priceText: 'From GH₵ 435,000',
     priceValue: 435000,
     priceNote: 'Indicative price · Enquire for availability',
-    inventoryId: 13,
+    inventoryId: 23,
     isConcept: false,
     specs: [
       { label: 'Electric Range', value: 'Up to 420 km', unit: 'WLTP' },

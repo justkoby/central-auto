@@ -12,11 +12,11 @@ import Categories from './components/Categories';
 import FeaturedEVShowcase from './components/FeaturedEVShowcase';
 import RunningCostComparison from './components/RunningCostComparison';
 import GovernmentPaymentEstimator from './components/GovernmentPaymentEstimator';
+import SiteFooter from './components/SiteFooter';
 import useReveal from './components/useReveal';
 import { vehicles, publicVehicles, matchesCollection } from './data/vehicles';
 import { interpretVehicleQuery, matchesVehicleQuery } from './lib/vehicleSearch';
 import { activeBrand } from './data/brands';
-import { business } from './data/business';
 
 const openVehicle = (vehicle) => {
   const url = new URL(window.location.href);
@@ -26,20 +26,39 @@ const openVehicle = (vehicle) => {
 };
 
 const emptyFilters = { make: '', model: '', budget: '', availability: '' };
+const catalogueKey = 'neon-auto-catalogue';
+const catalogueScrollKey = 'neon-auto-catalogue-scroll';
+const readCatalogue = () => {
+  try { return JSON.parse(sessionStorage.getItem(catalogueKey) || '{}'); }
+  catch { return {}; }
+};
 const scrollToInventory = () =>
   document.getElementById('inventory')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 
 export default function App() {
   const slug = new URLSearchParams(window.location.search).get('vehicle');
   const selectedVehicle = publicVehicles.find((vehicle) => vehicle.slug === slug);
-  const [filters, setFilters] = useState(emptyFilters);
-  const [bodyType, setBodyType] = useState('All');
-  const [savedOnly, setSavedOnly] = useState(false);
-  const [sort, setSort] = useState('featured');
+  const [filters, setFilters] = useState(() => ({ ...emptyFilters, ...(readCatalogue().filters || {}) }));
+  const [bodyType, setBodyType] = useState(() => readCatalogue().bodyType || 'All');
+  const [savedOnly, setSavedOnly] = useState(() => Boolean(readCatalogue().savedOnly));
+  const [sort, setSort] = useState(() => readCatalogue().sort || 'featured');
+  const [catalogueQuery, setCatalogueQuery] = useState(() => readCatalogue().catalogueQuery || '');
   const [saved, setSaved] = useState(() => {
     try {
-      const value = JSON.parse(localStorage.getItem(activeBrand.storageKey) ?? localStorage.getItem(activeBrand.legacyStorageKey) ?? '[]');
-      return Array.isArray(value) ? value.filter((id) => vehicles.some((v) => v.id === id)) : [];
+      const listed = (raw) => {
+        const value = JSON.parse(raw ?? '[]');
+        return Array.isArray(value) ? value.filter((id) => vehicles.some((v) => v.id === id)) : [];
+      };
+      const primary = localStorage.getItem(activeBrand.storageKey);
+      const legacy = localStorage.getItem(activeBrand.legacyStorageKey);
+      const kept = listed(primary ?? legacy);
+      if (primary !== JSON.stringify(kept)) localStorage.setItem(activeBrand.storageKey, JSON.stringify(kept));
+      if (legacy) {
+        const legacyKept = listed(legacy);
+        const legacyJson = JSON.stringify(legacyKept);
+        if (legacy !== legacyJson) localStorage.setItem(activeBrand.legacyStorageKey, legacyJson);
+      }
+      return kept;
     } catch {
       return [];
     }
@@ -72,11 +91,13 @@ export default function App() {
   }, [toast]);
 
   const searchSummary = useMemo(() => interpretVehicleQuery(activeQuery), [activeQuery]);
+  const catalogueNeedle = catalogueQuery.trim().toLowerCase();
   const list = useMemo(() => {
     const sourceList = publicVehicles || vehicles;
     const result = sourceList.filter((v) =>
       matchesVehicleQuery(v, searchSummary) &&
       matchesCollection(v, bodyType) &&
+      (!catalogueNeedle || `${v.make} ${v.model}`.toLowerCase().includes(catalogueNeedle)) &&
       (!savedOnly || saved.includes(v.id)) &&
       (!filters.make || v.make === filters.make) &&
       (!filters.model || v.model === filters.model) &&
@@ -86,14 +107,41 @@ export default function App() {
     if (sort === 'high') result.sort((a, b) => b.price - a.price);
     if (sort === 'year') result.sort((a, b) => b.year - a.year);
     return result;
-  }, [filters, bodyType, savedOnly, saved, sort, searchSummary]);
+  }, [filters, bodyType, savedOnly, saved, sort, searchSummary, catalogueNeedle]);
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(catalogueKey, JSON.stringify({ filters, bodyType, savedOnly, sort, catalogueQuery }));
+    } catch {}
+  }, [filters, bodyType, savedOnly, sort, catalogueQuery]);
+  useEffect(() => {
+    if (slug) return undefined;
+    const stored = sessionStorage.getItem(catalogueScrollKey);
+    if (!stored) return undefined;
+    const top = Number(stored);
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        sessionStorage.removeItem(catalogueScrollKey);
+        window.scrollTo({ top, behavior: 'auto' });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [slug]);
 
   function reset() {
     setActiveQuery('');
+    setCatalogueQuery('');
     setFilters(emptyFilters);
     setBodyType('All');
     setSavedOnly(false);
     setSort('featured');
+  }
+  function openDetail(vehicle) {
+    try { sessionStorage.setItem(catalogueScrollKey, String(window.scrollY)); } catch {}
+    openVehicle(vehicle);
   }
   function explore(type = 'All') { reset(); setBodyType(type); scrollToInventory(); }
   function toggleSaved(id) {
@@ -105,6 +153,7 @@ export default function App() {
   if (selectedVehicle) {
     return <>
       <VehicleDetail vehicle={selectedVehicle} onQuote={(vehicle, trim) => setView({ kind: 'enquiry', vehicle, trim })} />
+      <SiteFooter home="./" onContact={() => enquire('General enquiries')} />
       <EnquiryDialog view={view} onClose={() => setView(null)} />
     </>;
   }
@@ -115,12 +164,12 @@ export default function App() {
       <Header savedCount={saved.length} savedOnly={savedOnly} onSaved={() => { setSavedOnly(true); scrollToInventory(); }} onContact={() => enquire('General enquiries')} />
       <main id="main">
         {/* 1. Cinematic hero video with SpecularButton CTA */}
-        <Hero onEnquire={enquire} onDetail={openVehicle} />
+        <Hero onEnquire={enquire} onDetail={openDetail} />
 
         {/* 2. Interactive EV showcase rail */}
         <FeaturedEVShowcase
           onEnquire={enquire}
-          onDetail={openVehicle}
+          onDetail={openDetail}
           onEstimate={() => {
             const el = document.getElementById('running-costs');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -133,8 +182,11 @@ export default function App() {
           setFilters={setFilters}
           onFilterSearch={() => { setSavedOnly(false); setBodyType('All'); scrollToInventory(); }}
           searchSummary={searchSummary}
+          catalogueQuery={catalogueQuery}
+          setCatalogueQuery={setCatalogueQuery}
           onClearQuery={() => setActiveQuery('')}
           onRequest={() => setView({ kind: 'enquiry', channel: 'whatsapp', description: activeQuery })}
+          onEnquire={(vehicle) => setView({ kind: 'enquiry', vehicle, channel: 'whatsapp' })}
           list={list}
           bodyType={bodyType}
           setBodyType={setBodyType}
@@ -144,7 +196,7 @@ export default function App() {
           toggleSaved={toggleSaved}
           sort={sort}
           setSort={setSort}
-          onDetail={openVehicle}
+          onDetail={openDetail}
           onReset={reset}
         />
 
@@ -173,48 +225,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer>
-        <div className="footer-container">
-          <div className="footer-top">
-            <div className="footer-brand-col">
-              <a className="footer-logo" href="#" aria-label={`${business.name}, back to top`}>
-                <img src={activeBrand.logoOnDark} alt={business.name} width="553" height="148" decoding="async" loading="lazy" />
-              </a>
-              <p className="footer-tagline">
-                Premium electric vehicles, verified sourcing, and advisory for Ghana.
-              </p>
-            </div>
-
-            <div className="footer-cols">
-              <nav aria-label="Explore" className="footer-nav-col">
-                <h2>Explore</h2>
-                <div className="footer-nav-grid">
-                  <a href="#featured-ev">Featured EVs</a>
-                  <a href="#inventory">Browse Collection</a>
-                  <a href="#how-it-works">How It Works</a>
-                  <a href="#running-costs">Running Costs</a>
-                  <a href="#financing-estimator">Government workers</a>
-                  <a href="#source">Vehicle Sourcing</a>
-                </div>
-              </nav>
-              <div className="footer-contact-col">
-                <h2>{business.name}</h2>
-                <p>Accra, Ghana</p>
-                <p>EV Advisory & Certified Sourcing</p>
-              </div>
-            </div>
-
-            <div className="footer-cta-col">
-              <h2>Get in Touch</h2>
-              <button className="button button-on-brand" onClick={() => enquire('General enquiries')}>Start a conversation</button>
-            </div>
-          </div>
-
-          <div className="footer-bottom">
-            <p className="footer-legal">© {new Date().getFullYear()} {business.name}. All rights reserved. Pricing and vehicle specifications are confirmed on enquiry.</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter onContact={() => enquire('General enquiries')} />
 
       <WhatsAppButton onEnquire={() => enquire('General enquiries')} />
       <BackToTop />
