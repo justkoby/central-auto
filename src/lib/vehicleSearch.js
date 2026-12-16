@@ -1,7 +1,7 @@
 // Local, deterministic query interpretation. No API calls or external model dependency.
 const aliases = {
-    make: { Geely: ['geely', 'geometry', 'geome'], Avatr: ['avatr'], Changan: ['changan', 'chagan', 'qiyuan', 'deepal'], Dongfeng: ['dongfeng'], BYD: ['byd'], XPeng: ['xpeng'], Volkswagen: ['volkswagen', 'vw'], 'Mercedes-Benz': ['mercedes benz', 'mercedes', 'benz'], BMW: ['bmw'], Toyota: ['toyota'] },
-    model: { '12': ['avatr 12', '12'], 'P7+': ['p7+', 'p7 plus', 'p7plus', 'p7'], 'Radar 6': ['radar 6', 'radar', 'rd6', 'riddara', 'riddara rd6', 'radar rd6', 'pickup'], Firefly: ['firefly', 'geometry e', 'geome e', 'gx3'], 'Nammi 007': ['nammi 007', 'nammi007', 'dongfeng 007', 'epi 007', '007'], 'Nammi 06': ['nammi 06', 'nammi06', 'vigo', 'nammi vigo'], 'Nammi': ['nammi', 'nammi 01', 'nammi box', 'dongfeng box'], 'Yuan Up': ['yuan up', 'yuanup', 'atto 2', 'atto2'], 'Yuan Plus/Atto 3': ['yuan plus', 'yuanplus', 'atto 3', 'atto3', 'atto 3 evo'], 'Sealion 05': ['sealion 05'], 'Sealion 06': ['sealion 06'], 'Sealion 7': ['sealion 7'], 'Sealion': ['sealion'], 'Qin L': ['qin l'], 'Deepal S07': ['deepal s07', 's07'], 'Deepal S05': ['deepal s05', 's05', 'so5'], 'Nevo Q05': ['nevo q05', 'q05', 'nevo'], 'Nevo A07': ['nevo a07', 'a07'], 'UNI-K': ['uni-k', 'uni k', 'unik'], 'Dolphin': ['dolphin'], 'ID.6': ['id.6', 'id6', 'id 6'], 'G9': ['g9', 'xpeng g9'], 'L03': ['l03', 'mona l03', 'mona', 'xpeng l03'] },
+    make: { Geely: ['geely', 'geometry', 'geome'], Avatr: ['avatr'], Changan: ['changan', 'chagan', 'qiyuan', 'deepal'], Dongfeng: ['dongfeng'], BYD: ['byd'], XPeng: ['xpeng'], Zeekr: ['zeekr'], Volkswagen: ['volkswagen', 'vw'], 'Mercedes-Benz': ['mercedes benz', 'mercedes', 'benz'], BMW: ['bmw'], Toyota: ['toyota'] },
+    model: { '12': ['avatr 12', '12'], 'P7+': ['p7+', 'p7 plus', 'p7plus', 'p7'], 'Radar 6': ['radar 6', 'radar', 'rd6', 'riddara', 'riddara rd6', 'radar rd6', 'pickup'], Firefly: ['firefly', 'geometry e', 'geome e', 'gx3'], 'Nammi 007': ['nammi 007', 'nammi007', 'dongfeng 007', 'epi 007', '007'], 'Nammi 06': ['nammi 06', 'nammi06', 'vigo', 'nammi vigo'], 'Nammi': ['nammi', 'nammi 01', 'nammi box', 'dongfeng box'], 'Yuan Up': ['yuan up', 'yuanup', 'atto 2', 'atto2'], 'Yuan Plus/Atto 3': ['yuan plus', 'yuanplus', 'atto 3', 'atto3', 'atto 3 evo'], 'Sealion 05': ['sealion 05'], 'Sealion 06': ['sealion 06'], 'Sealion 7': ['sealion 7'], 'Sealion': ['sealion'], 'Qin L': ['qin l'], 'Deepal S07': ['deepal s07', 's07'], 'Deepal S05': ['deepal s05', 's05', 'so5'], 'Nevo Q05': ['nevo q05', 'q05', 'nevo'], 'Nevo A07': ['nevo a07', 'a07'], 'UNI-K': ['uni-k', 'uni k', 'unik'], 'Dolphin': ['dolphin'], 'ID.6': ['id.6', 'id6', 'id 6'], 'G9': ['g9', 'xpeng g9'], 'L03': ['l03', 'mona l03', 'mona', 'xpeng l03'], 'GX': ['gx', 'xpeng gx'], '001': ['zeekr 001', '001', 'zeekr001'] },
     type: { Sedan: ['sedan', 'saloon'], SUV: ['suv', 'sport utility', 'family suv', 'crossover'], Hatchback: ['hatchback', 'hatch back', 'city car'] },
     fuel: { Electric: ['electric', 'ev'] },
     transmission: { Automatic: ['automatic', 'auto'], Manual: ['manual'] }
@@ -43,6 +43,11 @@ export function interpretVehicleQuery(raw) {
     if (/\b(not|except|excluding|avoid|without)\b/.test(text)) notes.push('Exclusions are not interpreted yet; please use the filters or ask the team.');
     if (has(text, 'small car') && !filters.type) { filters.type = 'Hatchback'; labels.push('Hatchback'); }
     const meaningful = Object.keys(filters).length > 0 && !/\b(not|except|excluding|avoid|without)\b/.test(text); return { raw: raw.trim(), filters, labels: [...new Set(labels)], notes: [...new Set(notes)], meaningful };
+}
+export function matchesCatalogueText(text, needle) {
+    if (!needle) return true;
+    if (has(text, needle)) return true;
+    return needle.length >= 4 && text.includes(needle);
 }
 export function vehicleSearchText(vehicle) {
     const model = normalize(vehicle.model);

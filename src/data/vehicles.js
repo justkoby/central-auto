@@ -2,7 +2,7 @@ import { activeBrand } from './brands.js';
 import { brochureVehicles } from './brochureVehicles.js';
 
 const status = 'Enquire for Availability';
-const catalogueCutouts = new Set(['sealion-05', 'sealion-06', 'qin-l', 'sealion-7', 'dolphin-surf', 'atto-2', 'atto-3-evo', 'seal', 'han', 'seal-u', 'tang', 'dolphin', 'deepal-s07', 'deepal-s05', 'nevo-q05', 'nevo-a07', 'nammi-box', 'nammi-06', 'nammi-007', 'avatr-06', 'avatr-11', 'avatr-12', 'firefly', 'radar-6', 'p7-plus', 'g9', 'l03', 'uni-k']);
+const catalogueCutouts = new Set(['sealion-05', 'sealion-06', 'qin-l', 'sealion-7', 'dolphin-surf', 'atto-2', 'atto-3-evo', 'seal', 'han', 'seal-u', 'tang', 'dolphin', 'deepal-s07', 'deepal-s05', 'nevo-q05', 'nevo-a07', 'nammi-box', 'nammi-06', 'nammi-007', 'avatr-06', 'avatr-11', 'avatr-12', 'firefly', 'radar-6', 'p7-plus', 'g9', 'l03', 'gx', 'zeekr-001', 'uni-k']);
 const featuredLifestyle = {
   'sealion-05': '/assets/vehicles/sealion-05/cutout.png',
   'sealion-06': '/assets/vehicles/sealion-06/cutout.png',
@@ -26,6 +26,8 @@ const featuredLifestyle = {
   'p7-plus': '/assets/vehicles/p7-plus/cafe.webp',
   g9: '/assets/vehicles/g9/dusk.webp',
   l03: '/assets/vehicles/l03/steps.webp',
+  gx: '/assets/vehicles/gx/plain.webp',
+  'zeekr-001': '/assets/vehicles/zeekr-001/terrace.webp',
   'uni-k': '/assets/vehicles/uni-k/plain.webp',
   seal: '/assets/vehicles/seal/road.webp',
 };
