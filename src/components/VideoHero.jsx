@@ -2,8 +2,8 @@ import { useRef, useState, useEffect } from 'react';
 import SpecularButton from './SpecularButton';
 import '../styles/videoHero.css';
 
-const DESKTOP_VIDEO = 'https://res.cloudinary.com/justkoby/video/upload/v1796935446/Video_Project_14_i1gw2m.mp4';
-const MOBILE_VIDEO = 'https://res.cloudinary.com/justkoby/video/upload/v1796935113/Video_Project_13_jjrqeg.mp4';
+const DESKTOP_VIDEO = '/assets/hero/hero-desktop.mp4?v=1';
+const MOBILE_VIDEO = '/assets/hero/hero-mobile.mp4?v=1';
 const DESKTOP_MQ = '(min-width: 769px)';
 const POSTER_SRC = '/assets/featured-ev/cars/atto-3/full.webp';
 
