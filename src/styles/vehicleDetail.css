@@ -462,6 +462,7 @@
   .vd-film { height: 26svh; }
   .vd-film video, .vd-film-still { object-fit: contain; }
   .vd-cutout { width: 100vw; max-width: none; transform: translate(-50%, 58%); }
+  .vd-film-front .vd-cutout { width: 84vw; transform: translate(-50%, 40%); }
   .vd-film .vd-stage-copy {
     top: calc(100% + 34vw);
     left: 16px;

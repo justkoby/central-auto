@@ -201,7 +201,7 @@ export default function VehicleDetail({ vehicle, onQuote }) {
     </header>
     <main className="vehicle-detail" id="vehicle-content">
       {vehicle.hero ? (
-        <section className="vd-film" aria-label={name}>
+        <section className={`vd-film${vehicle.slug === 'g700' ? ' vd-film-front' : ''}`} aria-label={name}>
           {vehicle.hero.video
             ? <video src={vehicle.hero.video} autoPlay muted loop playsInline />
             : <img className="vd-film-still" src={vehicle.hero.still} alt="" />}

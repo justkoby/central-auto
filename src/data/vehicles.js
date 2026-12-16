@@ -2,7 +2,7 @@ import { activeBrand } from './brands.js';
 import { brochureVehicles } from './brochureVehicles.js';
 
 const status = 'Enquire for Availability';
-const catalogueCutouts = new Set(['sealion-05', 'sealion-06', 'qin-l', 'sealion-7', 'dolphin-surf', 'atto-2', 'atto-3-evo', 'seal', 'han', 'seal-u', 'tang', 'dolphin', 'deepal-s07', 'deepal-s05', 'nevo-q05', 'nevo-a07', 'nammi-box', 'nammi-06', 'nammi-007', 'avatr-06', 'avatr-11', 'avatr-12', 'firefly', 'radar-6', 'p7-plus', 'g9', 'l03', 'gx', 'zeekr-001', 'uni-k']);
+const catalogueCutouts = new Set(['sealion-05', 'sealion-06', 'qin-l', 'sealion-7', 'dolphin-surf', 'atto-2', 'atto-3-evo', 'seal', 'han', 'seal-u', 'tang', 'dolphin', 'deepal-s07', 'deepal-s05', 'nevo-q05', 'nevo-a07', 'nammi-box', 'nammi-06', 'nammi-007', 'avatr-06', 'avatr-11', 'avatr-12', 'firefly', 'radar-6', 'p7-plus', 'g9', 'l03', 'gx', 'zeekr-001', 'su7', 'yu7', 'tai-7', 'shark-6', 'rox-01', 'f700', 'g700', 'uni-k']);
 const featuredLifestyle = {
   'sealion-05': '/assets/vehicles/sealion-05/cutout.png',
   'sealion-06': '/assets/vehicles/sealion-06/cutout.png',
@@ -28,6 +28,13 @@ const featuredLifestyle = {
   l03: '/assets/vehicles/l03/steps.webp',
   gx: '/assets/vehicles/gx/plain.webp',
   'zeekr-001': '/assets/vehicles/zeekr-001/terrace.webp',
+  su7: '/assets/vehicles/su7/shore.webp',
+  yu7: '/assets/vehicles/yu7/bamboo.webp',
+  'tai-7': '/assets/vehicles/tai-7/ridge.webp',
+  'shark-6': '/assets/vehicles/shark-6/sand.webp',
+  'rox-01': '/assets/vehicles/rox-01/desert.webp',
+  f700: '/assets/vehicles/f700/dusk.webp',
+  g700: '/assets/vehicles/g700/desert.webp',
   'uni-k': '/assets/vehicles/uni-k/plain.webp',
   seal: '/assets/vehicles/seal/road.webp',
 };
