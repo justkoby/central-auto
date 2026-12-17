@@ -9,7 +9,7 @@ const links = [
   ['#source', 'Sourcing'],
 ];
 
-export default function Header({ savedCount, savedOnly, onSaved, onContact }) {
+export default function Header({ savedCount, savedOnly, onSaved, onContact, home = '' }) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -39,12 +39,12 @@ export default function Header({ savedCount, savedOnly, onSaved, onContact }) {
   return (
     <header className={`site-nav ${solid || open ? 'is-solid' : ''} ${open ? 'is-menu-open' : ''}`}>
       <nav aria-label="Main navigation">
-        <a className="logo" href="#" aria-label={`${business.name} home`} onClick={close}>
+        <a className="logo" href={home || '#'} aria-label={`${business.name} home`} onClick={close}>
           <img src={open ? activeBrand.logoOnDark : activeBrand.logo} alt="" width="553" height="148" decoding="async" fetchPriority="high" />
         </a>
         <div id="main-navigation" className={`navlinks ${open ? 'open' : ''}`}>
           {links.map(([href, label], i) => (
-            <a key={href} href={href} onClick={close} style={{ '--i': i }}>{label}</a>
+            <a key={href} href={`${home}${href}`} onClick={close} style={{ '--i': i }}>{label}</a>
           ))}
           <button className="navlink-button mobile-only" style={{ '--i': links.length }} onClick={() => { close(); onSaved(); }}>Saved cars ({savedCount})</button>
           <button className="button button-solid mobile-only" style={{ '--i': links.length + 1 }} onClick={() => { close(); onContact(); }}>Talk to us</button>

@@ -1,0 +1,53 @@
+.pay-enquiry {
+  background: var(--paper-50);
+  color: var(--ink);
+  padding: clamp(40px, 6vh, 72px) var(--gutter);
+  scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+
+.pay-enquiry__grid {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.pay-enquiry__figure { margin: 0; }
+.pay-enquiry__figure img {
+  width: 100%;
+  height: min(420px, 56vw);
+  object-fit: cover;
+  border-radius: 20px;
+  background: var(--paper-200);
+}
+.pay-enquiry__figure figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.pay-enquiry__label {
+  color: var(--green-700);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.pay-enquiry h2 {
+  color: var(--brand);
+  font-size: clamp(2rem, 1.4rem + 2vw, 3.1rem);
+  max-width: 14ch;
+  margin-bottom: 14px;
+}
+.pay-enquiry__lead { color: var(--muted); max-width: 42ch; margin-bottom: 22px; }
+.pay-enquiry__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.pay-enquiry__note { color: var(--muted); font-size: 0.85rem; max-width: 42ch; }
+
+@media (max-width: 800px) {
+  .pay-enquiry__grid { grid-template-columns: 1fr; }
+  .pay-enquiry__figure img { height: 240px; }
+  .pay-enquiry__actions .button { width: 100%; }
+}

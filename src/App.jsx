@@ -11,7 +11,8 @@ import EnquiryDialog from './components/EnquiryDialog';
 import ElectricGhana from './components/ElectricGhana';
 import Categories from './components/Categories';
 import RunningCostComparison from './components/RunningCostComparison';
-import GovernmentPaymentEstimator from './components/GovernmentPaymentEstimator';
+import RunningCostsPage from './components/RunningCostsPage';
+import PaymentEnquiry from './components/PaymentEnquiry';
 import SiteFooter from './components/SiteFooter';
 import useReveal from './components/useReveal';
 import { vehicles, publicVehicles, matchesCollection } from './data/vehicles';
@@ -60,7 +61,9 @@ const scrollToInventory = () =>
   document.getElementById('inventory')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 
 export default function App() {
-  const slug = new URLSearchParams(window.location.search).get('vehicle');
+  const searchParams = new URLSearchParams(window.location.search);
+  const slug = searchParams.get('vehicle');
+  const runningCostsPage = searchParams.get('page') === 'running-costs';
   const selectedVehicle = publicVehicles.find((vehicle) => vehicle.slug === slug);
   const [filters, setFilters] = useState(() => ({ ...emptyFilters, ...(readCatalogue().filters || {}) }));
   const [bodyType, setBodyType] = useState(() => readCatalogue().bodyType || 'All');
@@ -184,6 +187,20 @@ export default function App() {
   }
   const enquire = (service) => setView({ kind: 'enquiry', service });
 
+  if (runningCostsPage && !selectedVehicle) {
+    return <>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <Header home="./" savedCount={saved.length} savedOnly={false} onSaved={() => window.location.assign('./#inventory')} onContact={() => enquire('General enquiries')} />
+      <main id="main">
+        <RunningCostsPage />
+      </main>
+      <SiteFooter home="./" onContact={() => enquire('General enquiries')} />
+      <WhatsAppButton onEnquire={() => enquire('General enquiries')} />
+      <EnquiryDialog view={view} onClose={() => setView(null)} />
+      <CookieBanner />
+    </>;
+  }
+
   if (selectedVehicle) {
     return <>
       <VehicleDetail vehicle={selectedVehicle} onQuote={(vehicle, trim) => setView({ kind: 'enquiry', vehicle, trim })} />
@@ -230,8 +247,8 @@ export default function App() {
         <HowItWorks />
 
         {/* 5. Charging & Running-Cost Calculator */}
-        <RunningCostComparison onEnquire={enquire} />
-        <GovernmentPaymentEstimator onEnquire={(note) => setView({ kind: 'enquiry', channel: 'whatsapp', service: 'Government worker payment enquiry', description: note })} />
+        <RunningCostComparison />
+        <PaymentEnquiry onEnquire={(service) => setView({ kind: 'enquiry', channel: 'whatsapp', service })} />
 
         {/* 6. Vehicle Segments & EV Education */}
         <Categories onExplore={explore} onEnquire={enquire} />

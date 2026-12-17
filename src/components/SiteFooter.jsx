@@ -5,7 +5,7 @@ const explore = [
   ['inventory', 'Browse Collection'],
   ['how-it-works', 'How It Works'],
   ['running-costs', 'Running Costs'],
-  ['financing-estimator', 'Government workers'],
+  ['payment-enquiries', 'Payment enquiries'],
   ['source', 'Vehicle Sourcing'],
 ];
 
