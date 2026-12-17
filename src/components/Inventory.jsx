@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { money, collectionFilters, publicVehicles } from '../data/vehicles';
 import CarFinder from './CarFinder';
+import VehicleCutout from './VehicleCutout';
 import '../styles/catalogue.css';
 
 const layoutKey = 'neon-auto-catalogue-layout';
@@ -131,15 +132,8 @@ export default function Inventory({
     setAtEnd(el.scrollTop + el.clientHeight >= el.scrollHeight - 8);
   }
 
-  const picture = (vehicle, { priority = false, className = '' } = {}) => (
-    <CatalogueImage
-      src={vehicle.catalogueImage || vehicle.image}
-      fallback={vehicle.image}
-      alt=""
-      className={className}
-      cutout={vehicle.catalogueCutout}
-      priority={priority}
-    />
+  const picture = (vehicle, { priority = false } = {}) => (
+    <VehicleCutout vehicle={vehicle} priority={priority} />
   );
 
   return (
@@ -216,15 +210,17 @@ export default function Inventory({
             {active && (
               <article className="cat-feature" aria-live="polite">
                 <div className={`cat-feature-media${active.featuredImage === active.catalogueImage && active.catalogueCutout ? ' is-cutout' : ''}`}>
-                  <CatalogueImage
-                    key={active.id}
-                    src={active.featuredImage || active.image}
-                    fallback={active.image}
-                    alt={`${active.make} ${active.model}`}
-                    className="cat-feature-img"
-                    cutout={active.featuredImage === active.catalogueImage && active.catalogueCutout}
-                    priority
-                  />
+                  {active.featuredImage === active.catalogueImage && active.catalogueCutout
+                    ? <VehicleCutout key={active.id} vehicle={active} alt={`${active.make} ${active.model}`} priority />
+                    : <CatalogueImage
+                        key={active.id}
+                        src={active.featuredImage || active.image}
+                        fallback={active.image}
+                        alt={`${active.make} ${active.model}`}
+                        className="cat-feature-img"
+                        cutout={false}
+                        priority
+                      />}
                 </div>
                 <div className="cat-feature-body">
                   <VehicleName vehicle={active} />
@@ -275,8 +271,7 @@ export default function Inventory({
                     {picture(vehicle)}
                   </span>
                   <VehicleName vehicle={vehicle} />
-                  <span className="cat-sub">{vehicle.type}</span>
-                  {vehicle.range && <span className="cat-sub cat-sub-range">{vehicle.range}</span>}
+                  <span className="cat-sub">{vehicle.type}{vehicle.range ? ` · ${vehicle.range}` : ''}</span>
                   <span className="cat-card-price">{money(vehicle.price)}</span>
                   <span className="cat-card-link">View details <span aria-hidden="true">↗</span></span>
                 </button>

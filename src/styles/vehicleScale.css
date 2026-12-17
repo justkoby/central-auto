@@ -1,0 +1,41 @@
+.cat-card-media > .vfit,
+.cat-thumb > .vfit,
+.cat-feature-media > .vfit {
+  position: absolute;
+  inset: 0;
+}
+
+.brand-rail__card .vfit { height: 188px; }
+
+.vfit {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  pointer-events: none;
+}
+
+.cat-thumb .vfit img,
+.cat-card-media .vfit img,
+.cat-feature-media .vfit img,
+.brand-rail__card .vfit img {
+  position: absolute;
+  width: calc(var(--wf) * 100cqi);
+  height: auto;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  left: calc(50cqi - var(--cx) * var(--wf) * 100cqi);
+  top: calc(var(--base) * 100cqb - var(--bb) * var(--wf) * var(--aspect) * 100cqi + var(--shift, 0px));
+}
+
+.vfit.is-plain img {
+  inset: 8% 6% 10%;
+  width: auto;
+  height: auto;
+  max-width: 88%;
+  max-height: 82%;
+  margin: auto;
+  object-fit: contain;
+}

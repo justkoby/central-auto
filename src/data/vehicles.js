@@ -1,5 +1,6 @@
 import { activeBrand } from './brands.js';
 import { brochureVehicles } from './brochureVehicles.js';
+import { vehicleSize } from '../lib/vehicleSize.js';
 
 const status = 'Enquire for Availability';
 const catalogueCutouts = new Set(['sealion-05', 'sealion-06', 'qin-l', 'sealion-7', 'dolphin-surf', 'atto-2', 'atto-3-evo', 'seal', 'han', 'seal-u', 'tang', 'dolphin', 'deepal-s07', 'deepal-s05', 'nevo-q05', 'nevo-a07', 'nammi-box', 'nammi-06', 'nammi-007', 'avatr-06', 'avatr-11', 'avatr-12', 'firefly', 'radar-6', 'p7-plus', 'g9', 'l03', 'gx', 'zeekr-001', 'su7', 'yu7', 'tai-7', 'shark-6', 'rox-01', 'f700', 'g700', 'uni-k']);
@@ -49,8 +50,11 @@ export const vehicles = brochureVehicles.map((vehicle) => {
   const galleryImage = photos[0].src;
   const catalogueImage = vehicle.catalogueImage
     || (catalogueCutouts.has(vehicle.slug) ? `/assets/vehicles/${vehicle.slug}/cutout.png` : galleryImage);
+  const size = vehicleSize(vehicle);
   return {
     ...vehicle, photos, image: galleryImage, year: years.at(-1), years,
+    lengthMm: size.lengthMm, widthMm: size.widthMm, heightMm: size.heightMm,
+    bodyType: size.bodyType, displayScale: size.scale, sizedFrom: size.sizedFrom,
     catalogueImage,
     featuredImage: vehicle.featuredImage || featuredLifestyle[vehicle.slug] || galleryImage,
     galleryImages: vehicle.galleryImages || photos,

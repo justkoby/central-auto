@@ -7,6 +7,7 @@ export const brochureVehicles = [
   {
     id: 14, slug: 'dolphin', make: 'BYD', model: 'Dolphin', type: 'Hatchback', seats: 5,
     rangeCycle: 'WLTP',
+    dimensions: '4,290 × 1,770 × 1,570 mm',
     boot: '345 L, or 1,310 L with the rear seats folded',
     hero: {
       video: '/assets/vehicles/dolphin/video.mp4',
@@ -47,6 +48,7 @@ export const brochureVehicles = [
   {
     id: 21, slug: 'dolphin-surf', make: 'BYD', model: 'Dolphin Surf', type: 'Hatchback', seats: null,
     rangeCycle: 'WLTP urban',
+    dimensions: '3,990 × 1,720 × 1,590 mm',
     screen: 10.1,
     boot: '308 L, or 1,037 L with the rear seats folded',
     hero: {
@@ -116,6 +118,7 @@ export const brochureVehicles = [
   {
     id: 16, slug: 'sealion-7', make: 'BYD', model: 'Sealion 7', type: 'SUV', seats: 5,
     rangeCycle: 'WLTP',
+    dimensions: '4,830 × 1,925 × 1,620 mm',
     hero: {
       video: '/assets/vehicles/sealion-7/video.mp4',
       cutout: '/assets/vehicles/sealion-7/cutout.png',
@@ -183,6 +186,7 @@ export const brochureVehicles = [
   {
     id: 22, slug: 'atto-2', make: 'BYD', model: 'Yuan Up', type: 'SUV', seats: null,
     rangeCycle: 'WLTP',
+    dimensions: '4,310 × 1,830 × 1,675 mm',
     screen: 15.6,
     boot: '400 L, or 1,340 L with the rear seats folded',
     hero: {
@@ -238,6 +242,7 @@ export const brochureVehicles = [
   {
     id: 23, slug: 'atto-3-evo', make: 'BYD', model: 'Yuan Plus/Atto 3', type: 'SUV', seats: null,
     rangeCycle: 'WLTP',
+    dimensions: '4,455 × 1,875 × 1,615 mm',
     drive: 'All-wheel drive',
     screen: 15.6,
     boot: '490 L, plus a 101 L front trunk',
@@ -289,6 +294,7 @@ export const brochureVehicles = [
   {
     id: 24, slug: 'seal', make: 'BYD', model: 'Seal', type: 'Sedan', seats: null,
     rangeCycle: 'WLTP',
+    dimensions: '4,800 × 1,875 × 1,460 mm',
     drive: 'All-wheel drive',
     screen: 15.6,
     boot: '400 L, plus a 53 L front trunk',
@@ -354,6 +360,7 @@ export const brochureVehicles = [
   {
     id: 25, slug: 'han', make: 'BYD', model: 'Han', type: 'Sedan', seats: null,
     rangeCycle: 'WLTP',
+    dimensions: '4,995 × 1,910 × 1,495 mm',
     drive: 'All-wheel drive',
     screen: 15.6,
     boot: '410 L',
@@ -402,6 +409,7 @@ export const brochureVehicles = [
   {
     id: 26, slug: 'seal-u', make: 'BYD', model: 'Seal U', type: 'SUV', seats: null,
     rangeCycle: 'WLTP',
+    dimensions: '4,785 × 1,890 × 1,668 mm',
     boot: '425 L, or 1,440 L with the rear seats folded',
     hero: {
       video: '/assets/vehicles/seal-u/video.mp4',
@@ -455,6 +463,7 @@ export const brochureVehicles = [
   {
     id: 27, slug: 'tang', make: 'BYD', model: 'Tang', type: 'SUV', seats: 7,
     rangeCycle: 'WLTP',
+    dimensions: '4,970 × 1,955 × 1,745 mm',
     drive: 'All-wheel drive',
     screen: 15.6,
     hero: {

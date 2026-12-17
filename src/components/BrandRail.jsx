@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import VehicleCutout from './VehicleCutout';
 import '../styles/brandRail.css';
 
 const SECONDS_PER_CAR = 9;
@@ -14,10 +15,10 @@ function CarSet({ cars, onDetail, hidden = false }) {
       {cars.map((vehicle, index) => (
         <li key={`${vehicle.id}-${index}`}>
           <button type="button" className="brand-rail__card" tabIndex={hidden ? -1 : undefined} onClick={() => onDetail(vehicle)}>
-            <img src={vehicle.catalogueImage || vehicle.image} alt="" />
+            <VehicleCutout vehicle={vehicle} />
             <span className="brand-rail__make">{vehicle.make}</span>
             <span className="brand-rail__name">{vehicle.model}</span>
-            {vehicle.range && <span className="brand-rail__range">{vehicle.range}</span>}
+            <span className="brand-rail__range">{vehicle.type}{vehicle.range ? ` · ${vehicle.range}` : ''}</span>
           </button>
         </li>
       ))}
