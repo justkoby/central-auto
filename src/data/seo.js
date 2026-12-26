@@ -4,7 +4,7 @@
  *
  * Indexing / canonical activation:
  * - Production site URL is always https://neonautoltd.com
- * - Set NEON_CANONICAL_ACTIVE=1 at build time once neonautoltd.com serves this build
+ * - Canonical is active by default; set NEON_CANONICAL_ACTIVE=0 to opt out
  * - Set NEON_NOINDEX=1 for staging/preview builds (meta robots + restrictive robots.txt)
  */
 
@@ -12,9 +12,9 @@ export const SITE_ORIGIN = 'https://neonautoltd.com';
 
 export const seo = {
   siteName: 'Neon Auto Ltd',
-  title: 'Neon Auto Ltd | Electric Cars & EV Solutions in Ghana',
+  title: 'Neon Auto Ltd Ghana | Electric Cars & EV Sourcing',
   description:
-    'Explore electric vehicles, compare running costs and discover premium vehicle sourcing solutions in Ghana with Neon Auto Ltd.',
+    'Neon Auto Ltd is an electric vehicle sourcing company in Accra, Ghana. Explore EV models, compare running costs and request a vehicle quote.',
   locale: 'en_GH',
   htmlLang: 'en-GH',
   themeColor: '#003428',
@@ -40,8 +40,8 @@ export const sitemapRoutes = [
 ];
 
 export function readSeoBuildFlags(env = process.env) {
-  const canonicalActive = env.NEON_CANONICAL_ACTIVE === '1' || env.NEON_CANONICAL_ACTIVE === 'true';
   const noindex = env.NEON_NOINDEX === '1' || env.NEON_NOINDEX === 'true';
+  const canonicalActive = !noindex && !['0', 'false'].includes(env.NEON_CANONICAL_ACTIVE);
   return { canonicalActive, noindex };
 }
 
@@ -54,7 +54,12 @@ export function buildOrganizationJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': absoluteUrl('/#organization'),
     name: seo.siteName,
+    legalName: seo.siteName,
+    alternateName: ['Neon Auto Ghana', 'Neon Auto Limited', 'Neon Auto'],
+    description: seo.description,
+    areaServed: { '@type': 'Country', name: 'Ghana' },
     url: SITE_ORIGIN,
     logo: absoluteUrl(seo.logoPath),
     address: {
@@ -69,12 +74,13 @@ export function buildWebSiteJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': absoluteUrl('/#website'),
     name: seo.siteName,
+    alternateName: ['Neon Auto Ghana', 'Neon Auto'],
     url: SITE_ORIGIN,
     inLanguage: seo.htmlLang,
     publisher: {
-      '@type': 'Organization',
-      name: seo.siteName,
+      '@id': absoluteUrl('/#organization'),
     },
   };
 }
@@ -100,7 +106,7 @@ export function robotsContent(noindex = false) {
   return noindex ? 'noindex, nofollow' : 'index, follow';
 }
 
-export function buildHeadTags({ canonicalActive = false } = {}) {
+export function buildHeadTags({ canonicalActive = true } = {}) {
   const lines = [];
 
   if (canonicalActive) {
@@ -115,7 +121,7 @@ export function buildHeadTags({ canonicalActive = false } = {}) {
     lines.push(`<meta property="og:image:alt" content="${seo.ogImageAlt}" />`);
     lines.push(`<meta name="twitter:image" content="${image}" />`);
   } else {
-    lines.push('<!-- canonical / absolute og:url / og:image inject when NEON_CANONICAL_ACTIVE=1 -->');
+    lines.push('<!-- canonical and absolute social URLs disabled for this build -->');
   }
 
   const org = JSON.stringify(buildOrganizationJsonLd());

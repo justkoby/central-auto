@@ -120,7 +120,7 @@ export default defineConfig(({ mode }) => {
     plugins: [neonTechnicalSeo(flags)],
     define: {
       'import.meta.env.VITE_NEON_CANONICAL_ACTIVE': JSON.stringify(
-        flags.canonicalActive ? '1' : '',
+        flags.canonicalActive ? '1' : '0',
       ),
       'import.meta.env.VITE_NEON_NOINDEX': JSON.stringify(flags.noindex ? '1' : ''),
     },

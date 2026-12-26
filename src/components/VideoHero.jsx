@@ -79,7 +79,7 @@ export default function VideoHero({ onEnquire }) {
             Your next drive starts electric.
           </h1>
           <p className="video-hero__subtitle">
-            Explore electric vehicles, compare your options and find the right fit for life in Ghana.
+            Explore electric vehicles with Neon Auto Ltd, compare your options and find the right fit for life in Ghana.
           </p>
 
           <div className="video-hero__actions">

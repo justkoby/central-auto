@@ -1,0 +1,12 @@
+# Domain migration: preserve the original path and query string.
+# For Apache-compatible hosting only; other static hosts need equivalent panel rules.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^(www\.)?centralautoltd\.com$ [NC,OR]
+  RewriteCond %{HTTP_HOST} ^www\.neonautoltd\.com$ [NC]
+  RewriteRule ^ https://neonautoltd.com%{REQUEST_URI} [R=301,L,NE]
+
+  # EV Neon is a temporary alias, not a permanent migration.
+  RewriteCond %{HTTP_HOST} ^(www\.)?evneon\.com$ [NC]
+  RewriteRule ^ https://neonautoltd.com%{REQUEST_URI} [R=302,L,NE]
+</IfModule>

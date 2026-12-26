@@ -64,8 +64,11 @@ export const brands = {
   },
 };
 
-/** Temporary browser fallback until host-level redirects exist. Prefer HTTP 302/307. */
+/** Browser fallback only. Prefer host-level 301 for Central/www and 302/307 for EV Neon. */
 export const redirects = {
+  'centralautoltd.com': SITE_ORIGIN,
+  'www.centralautoltd.com': SITE_ORIGIN,
+  'www.neonautoltd.com': SITE_ORIGIN,
   'evneon.com': SITE_ORIGIN,
   'www.evneon.com': SITE_ORIGIN,
 };
@@ -193,6 +196,9 @@ if (typeof process !== 'undefined' && process.argv?.[1]?.includes('brands.js')) 
   expect('www.evneon.com', 'neon');
   expect('localhost', 'neon');
   expect('unknown.example', 'neon');
+  for (const host of ['centralautoltd.com', 'www.centralautoltd.com', 'www.neonautoltd.com']) {
+    if (redirectTarget(host) !== SITE_ORIGIN) throw new Error(host + ' redirect');
+  }
   if (redirectTarget('evneon.com') !== SITE_ORIGIN) throw new Error('evneon redirect');
   if (redirectTarget('www.evneon.com') !== SITE_ORIGIN) throw new Error('www evneon redirect');
   if (redirectTarget('neonautoltd.com') !== '') throw new Error('neon must not redirect');
